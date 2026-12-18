@@ -331,11 +331,11 @@ main.ws{display:grid;grid-template-columns:minmax(380px,500px) 1fr;height:calc(1
 <body>
 <header class="top">
  <div class="logo" aria-label="CV Editor"><span class="d l">◆</span><span>CV <b>EDITOR</b></span><span class="d r">◆</span></div>
- <div class="docpick"><select id="docSel" aria-label="Document"></select><button class="icon" id="newBtn" title="New document" aria-label="New document"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+ <div class="docpick"><select id="docSel" aria-label="Dokument"></select><button class="icon" id="newBtn" title="Nytt dokument" aria-label="Nytt dokument"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
  <div class="topacts">
-  <button class="pri" id="printBtn" title="Save as PDF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg> <span class="lbl">PDF</span></button>
-  <button class="icon" id="acctBtn" title="Account" aria-label="Account"></button>
-  <button class="icon" id="setBtn" title="Settings" aria-label="Settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  <button class="pri" id="printBtn" title="Spara som PDF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg> <span class="lbl">PDF</span></button>
+  <button class="icon" id="acctBtn" title="Konto" aria-label="Konto"></button>
+  <button class="icon" id="setBtn" title="Inställningar" aria-label="Inställningar"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
  </div>
 </header>
 <main class="ws" id="ws" data-m="edit">
@@ -348,7 +348,7 @@ main.ws{display:grid;grid-template-columns:minmax(380px,500px) 1fr;height:calc(1
 <input type="file" id="importIn" accept=".json,application/json" hidden>
 
 <script>
-const APP_VERSION='1.3.0',APP_DATE='2026-12-18 21:27:20';
+const APP_VERSION='1.4.0',APP_DATE='2026-12-18 21:36:27';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -396,7 +396,7 @@ function upgrade(D){for(const v of D.variants||[])v.st=v.st||{};merge1(D.profile
  if(!v.layout.some(x=>x.key==='merits')){const i=v.layout.findIndex(x=>x.key==='interests');v.layout.splice(i<0?v.layout.length:i,0,{key:'merits',col:'side',show:true})}}return D}
 upgrade(D);
 const UI=Object.assign({edit:'sv',tab:'content',open:{personal:true}},(()=>{try{return JSON.parse(localStorage.getItem('cved.ui')||'{}')}catch(e){return{}}})());
-const S=Object.assign({skin:'auto',acc:'#d6334a'},(()=>{try{return JSON.parse(localStorage.getItem('cved.settings')||'{}')}catch(e){return{}}})());
+const S=Object.assign({skin:'auto',acc:'#d6334a',ui:/^sv|^nb|^no|^da/i.test(navigator.language||'')?'sv':'en'},(()=>{try{return JSON.parse(localStorage.getItem('cved.settings')||'{}')}catch(e){return{}}})());
 let saveT=0;
 function save(touch=true){if(touch){D.updatedAt=Date.now();delete D.example}clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('cved.data',JSON.stringify(D))}catch(e){toast('Kunde inte spara','Lagringen är full: ta bort ett foto eller exportera en backup')}if(touch)schedulePush()},250)}
 const saveUI=()=>{try{localStorage.setItem('cved.ui',JSON.stringify(UI))}catch(e){}};
@@ -642,7 +642,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&POP)closePop()});
 /* ---------- drag sections by their grip ---------- */
 $('#sheet').addEventListener('pointerdown',e=>{const g=e.target.closest('[data-grip]');if(!g||D.active.kind!=='cv')return;e.preventDefault();
  const v=cur(),sec=g.closest('[data-sec]'),key=sec.dataset.sec,sh=$('#sheet'),two=!!SIDEW[v.template];closePop();
- const chip=document.createElement('div');chip.className='dragchip';chip.textContent=(v.titles&&v.titles[key])||W[v.lang][key]||key;document.body.append(chip);
+ const chip=document.createElement('div');chip.className='dragchip';chip.translate=false;chip.setAttribute('translate','no');chip.textContent=(v.titles&&v.titles[key])||W[v.lang][key]||key;document.body.append(chip);
  const line=document.createElement('div');line.className='dropline';const box=document.createElement('div');box.className='dropcol';
  sh.classList.add('dragging');sec.style.opacity='.35';let drop=null;
  const k=()=>sh.getBoundingClientRect().width/sh.offsetWidth; // the paper is scaled to fit
@@ -676,7 +676,7 @@ function setP(p,val,lang){const ks=p.split('.'),last=ks.pop(),o=getP(ks.join('.'
 const OPEN_DEFAULT=new Set(['cust','personal','variant','tpl','style','layout','lmeta','lto','lbody']);
 function card(id,title,inner,count){const op=UI.open[id]??OPEN_DEFAULT.has(id);return`<details class="card" data-card="${id}"${op?' open':''}><summary>${esc(title)}${count!=null?`<span class="cnt">${count}</span>`:''}</summary><div class="body">${inner}</div></details>`}
 function entryHead(kind,e,i,n,title){const v=D.active.kind==='cv'?cur():null,off=v&&v.hide[e.id];
- return`<div class="ehead"><b>${esc(title||'Ny post')}</b>${v?`<button class="ghost" data-toggle-hide="${e.id}" title="${off?'Visa i detta CV':'Dölj i detta CV'}" aria-label="${off?'Visa':'Dölj'}">${off?ICON.eyeoff:ICON.eye}</button>`:''}<button class="ghost" data-mv="${kind}:${e.id}:-1" ${i===0?'disabled':''} aria-label="Flytta upp">${ICON.up}</button><button class="ghost" data-mv="${kind}:${e.id}:1" ${i===n-1?'disabled':''} aria-label="Flytta ned">${ICON.down}</button><button class="ghost" data-del="${kind}:${e.id}" aria-label="Ta bort">${ICON.del}</button></div>`}
+ return`<div class="ehead"><b translate="no">${esc(title||'Ny post')}</b>${v?`<button class="ghost" data-toggle-hide="${e.id}" title="${off?'Visa i detta CV':'Dölj i detta CV'}" aria-label="${off?'Visa':'Dölj'}">${off?ICON.eyeoff:ICON.eye}</button>`:''}<button class="ghost" data-mv="${kind}:${e.id}:-1" ${i===0?'disabled':''} aria-label="Flytta upp">${ICON.up}</button><button class="ghost" data-mv="${kind}:${e.id}:1" ${i===n-1?'disabled':''} aria-label="Flytta ned">${ICON.down}</button><button class="ghost" data-del="${kind}:${e.id}" aria-label="Ta bort">${ICON.del}</button></div>`}
 function datesHTML(base,e,curLabel){return`<div class="grid2">${fld('Från',base+'.start',{type:'month'})}${fld('Till',base+'.end',{type:'month'})}</div><div class="chks"><label class="chk"><input type="checkbox" data-k="${base}.current" ${e.current?'checked':''}> ${curLabel}</label><label class="chk"><input type="checkbox" data-k="${base}.yearOnly" ${e.yearOnly?'checked':''}> Visa bara år</label></div>`}
 function listCard(kind,title,render,addLabel){const arr=D.sections[kind]||[];const v=D.active.kind==='cv'?cur():null;
  return card(kind,title,arr.map((e,i)=>`<div class="entry${v&&v.hide[e.id]?' off':''}" data-entry="${e.id}">${render(e,i,arr.length)}</div>`).join('')+`<button class="add" data-add="${kind}">+ ${esc(addLabel)}</button>`,arr.length)}
@@ -723,7 +723,7 @@ function editorDesign(){const v=cur();const two=v.template==='modern'||v.templat
   ${v.photo?`<label class="f"><span>Fotoform</span><select data-k="variants.#${v.id}.photoShape"><option value="round"${v.photoShape==='round'?' selected':''}>Rund</option><option value="square"${v.photoShape==='square'?' selected':''}>Rundade hörn</option><option value="blob"${v.photoShape==='blob'?' selected':''}>Mjuk oval</option></select></label>`:''}
   <label class="chk"><input type="checkbox" data-k="variants.#${v.id}.showBirth" ${v.showBirth?'checked':''}> Visa födelsedatum</label>
   <label class="chk"><input type="checkbox" data-k="variants.#${v.id}.signature" ${v.signature?'checked':''}${D.profile.signature?'':' disabled'}> Visa namnteckning${D.profile.signature?'':' <span class="muted">(lägg till den under Personuppgifter)</span>'}</label>`)
- +card('layout','Delar och ordning',`<p class="hint">Skriv en egen rubrik i fältet, flytta delarna upp och ned, dölj dem, och välj ${two?'om de ska ligga i huvudspalten eller sidospalten':'om de ska ta hela bredden eller ligga två och två'}.</p><div class="lay">${v.layout.map((x,i)=>`<div class="lrow${x.show?'':' off'}"><input class="lname" data-k="variants.#${v.id}.titles.${x.key}" value="${esc(v.titles[x.key]||'')}" placeholder="${esc(W[v.lang][x.key]||LABEL[x.key])}" aria-label="Rubrik för ${LABEL[x.key]}">
+ +card('layout','Delar och ordning',`<p class="hint">Skriv en egen rubrik i fältet, flytta delarna upp och ned, dölj dem, och välj ${two?'om de ska ligga i huvudspalten eller sidospalten':'om de ska ta hela bredden eller ligga två och två'}.</p><div class="lay">${v.layout.map((x,i)=>`<div class="lrow${x.show?'':' off'}"><input translate="no" class="lname" data-k="variants.#${v.id}.titles.${x.key}" value="${esc(v.titles[x.key]||'')}" placeholder="${esc(W[v.lang][x.key]||LABEL[x.key])}" aria-label="Rubrik för ${LABEL[x.key]}">
    <button class="col" data-col="${i}" title="Placering">${x.col==='side'?(two?'Sida':'Halv'):(two?'Huvud':'Hel')}</button>
    <button class="ic" data-lmv="${i}:-1" ${i===0?'disabled':''} aria-label="Upp">${ICON.up}</button><button class="ic" data-lmv="${i}:1" ${i===v.layout.length-1?'disabled':''} aria-label="Ned">${ICON.down}</button>
    <button class="ic" data-lshow="${i}" aria-label="${x.show?'Dölj':'Visa'}">${x.show?ICON.eye:ICON.eyeoff}</button></div>`).join('')}</div>
@@ -732,7 +732,7 @@ function editorDesign(){const v=cur();const two=v.template==='modern'||v.templat
 function editorLetter(){const L=cur(),b=`letters.#${L.id}`;
  return card('lmeta','Brevet',`${fld('Namn på brevet',b+'.name')}
   <label class="f"><span>Språk</span><div class="seg" id="letLang"><button data-l="sv" class="${L.lang==='sv'?'on':''}">Svenska</button><button data-l="en" class="${L.lang==='en'?'on':''}">English</button></div></label>
-  <label class="f"><span>Utseende från CV</span><select data-k="${b}.variantId">${D.variants.map(v=>`<option value="${v.id}"${L.variantId===v.id?' selected':''}>${esc(v.name)}</option>`).join('')}</select></label>
+  <label class="f"><span>Utseende från CV</span><select data-k="${b}.variantId" translate="no">${D.variants.map(v=>`<option value="${v.id}"${L.variantId===v.id?' selected':''}>${esc(v.name)}</option>`).join('')}</select></label>
   <div class="row"><button id="dupL">Kopiera brevet</button><button id="delL">Ta bort brevet</button></div>`)
  +card('lto','Mottagare',`${fld('Mottagare',b+'.recipient',{ph:'t.ex. Anna Andersson, rekryterare'})}<div class="grid2">${fld('Företag',b+'.company')}${fld('Datum',b+'.date',{type:'date'})}</div>${fld('Adress',b+'.address')}`)
  +card('lbody','Text',`${fld('Rubrik',b+'.subject',{ph:L.lang==='en'?'Application for the role of …':'Ansökan till tjänsten som …'})}${fld('Brevtext',b+'.body',{area:1,rows:14})}${fld('Avslutning',b+'.closing',{ph:W[L.lang].closing})}`);
@@ -743,7 +743,7 @@ function renderEditor(){ensureActive();const isL=D.active.kind==='letter';
   +(isL?editorLetter():UI.tab==='design'?editorDesign():editorContent());
  renderDocSel();renderPaper();
 }
-function renderDocSel(){$('#docSel').innerHTML=`<optgroup label="CV">${D.variants.map(v=>`<option value="cv:${v.id}"${D.active.id===v.id?' selected':''}>${esc(v.name||'CV')}</option>`).join('')}</optgroup>${D.letters.length?`<optgroup label="Personliga brev">${D.letters.map(l=>`<option value="letter:${l.id}"${D.active.id===l.id?' selected':''}>${esc(l.name||'Brev')}</option>`).join('')}</optgroup>`:''}`}
+function renderDocSel(){$('#docSel').innerHTML=`<optgroup label="CV">${D.variants.map(v=>`<option translate="no" value="cv:${v.id}"${D.active.id===v.id?' selected':''}>${esc(v.name||'CV')}</option>`).join('')}</optgroup>${D.letters.length?`<optgroup label="Personliga brev">${D.letters.map(l=>`<option translate="no" value="letter:${l.id}"${D.active.id===l.id?' selected':''}>${esc(l.name||'Brev')}</option>`).join('')}</optgroup>`:''}`}
 
 /* typing updates the data and the paper, without redrawing the editor (so focus stays) */
 $('#side').addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;
@@ -820,6 +820,7 @@ function panelClick(e){const t=e.target.closest('button');if(!t)return;
  if(t.dataset.new==='cv'){const base=cur()&&D.active.kind==='cv'?cur():D.variants[0],c=base?JSON.parse(JSON.stringify(base)):mkVariant(null,'CV','sv');c.id=uid();c.name='Ny version';c.hide={};D.variants.push(c);D.active={kind:'cv',id:c.id};UI.tab='design';save();closePanel();renderEditor();return}
  if(t.dataset.new==='letter'){const v=D.active.kind==='cv'?cur():D.variants[0],L=mkLetter(v?.id,v?.lang||'sv');D.letters.push(L);D.active={kind:'letter',id:L.id};save();closePanel();renderEditor();return}
  if(t.dataset.skin){S.skin=t.dataset.skin;saveS();applyS();openSettings();return}
+ if(t.dataset.ui){S.ui=t.dataset.ui;saveS();i18nAll();renderEditor();renderAcct();openSettings();return}
  if(t.dataset.uacc){S.acc=t.dataset.uacc;saveS();applyS();openSettings();return}
  if(t.id==='expBtn'){const b=new Blob([JSON.stringify(D,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`cv-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();return}
  if(t.id==='impBtn'){$('#importIn').click();return}
@@ -838,13 +839,69 @@ async function importFile(f){
 function applyS(){const dark=S.skin==='dark'||(S.skin==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.body.dataset.skin=dark?'dark':'light';
  document.documentElement.style.setProperty('--acc',S.acc);document.querySelector('meta[name=theme-color]').content=dark?'#16171c':'#ffffff'}
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyS);
-function openSettings(){openPanel('Inställningar',`<h3>Utseende</h3><div class="seg" style="width:100%">${[['auto','Auto'],['light','Ljust'],['dark','Mörkt']].map(([k,n])=>`<button data-skin="${k}" class="${S.skin===k?'on':''}" style="flex:1">${n}</button>`).join('')}</div>
+function openSettings(){openPanel('Inställningar',`<h3 translate="no">Språk · Language</h3><div class="seg" style="width:100%" translate="no">${[['sv','Svenska'],['en','English']].map(([k,n])=>`<button data-ui="${k}" class="${S.ui===k?'on':''}" style="flex:1">${n}</button>`).join('')}</div>
+ <h3>Utseende</h3><div class="seg" style="width:100%">${[['auto','Auto'],['light','Ljust'],['dark','Mörkt']].map(([k,n])=>`<button data-skin="${k}" class="${S.skin===k?'on':''}" style="flex:1">${n}</button>`).join('')}</div>
  <div class="sw">${SWATCH.map(c=>`<button data-uacc="${c}" class="${S.acc===c?'on':''}" style="background:${c}" aria-label="Appfärg ${c}"></button>`).join('')}</div><p class="hint">Appens färg. Färgen på själva CV:t väljer du under Utseende.</p>
  <h3>Konto</h3>${acctHTML()}
  <h3>Säkerhetskopia</h3><div class="row"><button id="expBtn">Exportera (JSON)</button><button id="impBtn">Importera</button></div><p class="hint">Allt sparas automatiskt i den här webbläsaren${SBU?' och på ditt konto':''}.</p>
  <h3>Om</h3><div class="ver">Version ${APP_VERSION} · ${APP_DATE}</div><div class="row"><button id="verBtn">Sök efter uppdateringar</button></div>
  <h3>Radera</h3><div class="row"><button id="resetBtn">Radera allt och börja om</button></div>`)}
 $('#setBtn').onclick=openSettings;
+/* ---------- app language: the interface is written in Swedish and translated on screen when English is chosen ---------- */
+const EN={'Innehåll':'Content','Utseende':'Design','Du skriver på':'You are writing in','Svenska':'Swedish','Fält märkta':'Fields marked',
+'har en egen text per språk. Lämnar du ett fält tomt används texten från det andra språket (syns i grått).':'have their own text per language. Leave a field empty and the text from the other language is used (shown in grey).',
+'Personuppgifter':'Personal details','Lägg till foto':'Add photo','Byt foto':'Change photo','Ta bort':'Remove','Foto':'Photo','Namnteckning':'Signature','Lägg till namnteckning':'Add signature','Byt namnteckning':'Change signature',
+'Förnamn':'First name','Efternamn':'Last name','Titel':'Title','Födelsedatum':'Date of birth','Körkort':"Driver's licence",'Adress':'Address','Ort':'City','Postnummer':'Postcode','Land':'Country','Telefon':'Phone','E-post':'Email','Webbplats':'Website',
+'Profil':'Profile','Om dig':'About you','Två–tre meningar om vem du är och vad du söker':'Two or three sentences about who you are and what you are looking for','Egen profiltext för just detta CV':'Own profile text for this CV only',
+'Arbetslivserfarenhet':'Work experience','Roll':'Role','Arbetsgivare':'Employer','Omfattning':'Type','t.ex. Heltid':'e.g. Full-time','Från':'From','Till':'To','Jobbar här nu':'I work here now','Visa bara år':'Show year only',
+'Beskrivning (en punkt per rad)':'Description (one point per line)','+ Lägg till jobb':'+ Add job','Utbildning':'Education','Examen / program':'Degree / programme','Skola':'School','Pågående':'Ongoing','Beskrivning':'Description','+ Lägg till utbildning':'+ Add education',
+'Kompetenser':'Skills','Kompetens':'Skill','Detaljer':'Details','t.ex. Power Query, VBA':'e.g. Power Query, VBA','Länk (intyg)':'Link (certificate)','Länktext':'Link text','Nivå (0 = ingen skala)':'Level (0 = no scale)','+ Lägg till kompetens':'+ Add skill',
+'Språk':'Languages','Nivå':'Level','t.ex. Flytande':'e.g. Fluent','+ Lägg till språk':'+ Add language','Certifieringar':'Certifications','Namn':'Name','Utfärdare':'Issuer','Datum':'Date','+ Lägg till certifiering':'+ Add certification',
+'Projekt':'Projects','Länk':'Link','Länktext (ny rad = radbrytning)':'Link text (new line = line break)','t.ex. uppsatsens titel':"e.g. the thesis title",'+ Lägg till projekt':'+ Add project',
+'Andra meriter':'Other achievements','Merit / roll':'Achievement / role','t.ex. Fotbollsspelare':'e.g. Football player','Förening / organisation':'Club / organisation','Pågår':'Ongoing','+ Lägg till merit':'+ Add achievement',
+'Intressen och referenser':'Interests and references','Intressen':'Interests','Referenser':'References','Ny post':'New entry',
+'Redigera':'Edit','Förhandsvisning':'Preview','Dölj i detta CV':'Hide in this CV','Visa i detta CV':'Show in this CV','Dölj':'Hide','Visa':'Show','Flytta upp':'Move up','Flytta ned':'Move down',
+'Anpassa':'Customise','Klicka på valfri del av CV:t, till exempel en rubrik eller ett datum, så ändrar du alla av samma sort. Dra i':'Click any part of the CV, such as a heading or a date, to change every one of that kind. Drag the','vid en rubrik för att flytta avsnittet.':'next to a heading to move the section.',
+'Sidan':'Page','Kontaktuppgifter':'Contact details','Rubriker':'Headings','Posttitlar':'Entry titles','Arbetsgivare och skola':'Employer and school','Brödtext':'Body text','Kompetenser och språk':'Skills and languages','Detaljer och nivåer':'Details and levels','Länkar':'Links','Sidopanel':'Side panel',
+'Hela CV:t':'The whole CV','Ditt namn':'Your name','Titeln under namnet':'The title under your name','Alla kontaktrader':'All contact lines','Alla avsnittsrubriker':'All section headings','Alla jobb, utbildningar och projekt':'All jobs, education and projects','Alla rader under posttitlar':'All lines under entry titles','Alla datum':'All dates',
+'Profil, beskrivningar och övrig text':'Profile, descriptions and other text','Alla namn på kompetenser och språk':'All skill and language names','Raden under en kompetens, språknivåer':'The line under a skill, language levels','Alla länkar':'All links','Ditt foto':'Your photo','Den färgade eller grå spalten':'The coloured or grey column','Din namnteckning':'Your signature',
+'Det här CV:t':'This CV','Namn på versionen':'Version name','t.ex. Controller · svenska':'e.g. Controller · English','Språk på rubriker och datum':'Language of headings and dates','Kopiera till ny version':'Copy to new version','Ta bort version':'Delete version',
+'Mall':'Template','Klassisk':'Classic','Färg och typsnitt':'Colour and fonts','Färg':'Colour','Egen färg':'Custom colour','Typsnitt':'Font','Textstorlek':'Text size','Sidospaltens bredd':'Side column width','Luft mellan delar':'Space between parts',
+'Beskrivningar':'Descriptions','Punktlista':'Bullet list','Stycken':'Paragraphs','Visa foto':'Show photo','Fotoform':'Photo shape','Rund':'Round','Rundade hörn':'Rounded corners','Mjuk oval':'Soft oval','Visa födelsedatum':'Show date of birth','Visa namnteckning':'Show signature','(lägg till den under Personuppgifter)':'(add it under Personal details)',
+'Delar och ordning':'Sections and order','Skriv en egen rubrik i fältet, flytta delarna upp och ned, dölj dem, och välj om de ska ligga i huvudspalten eller sidospalten.':'Type your own heading in the field, move sections up and down, hide them, and choose the main or side column.',
+'Skriv en egen rubrik i fältet, flytta delarna upp och ned, dölj dem, och välj om de ska ta hela bredden eller ligga två och två.':'Type your own heading in the field, move sections up and down, hide them, and choose full width or two side by side.',
+'Sida':'Side','Huvud':'Main','Hel':'Full','Halv':'Half','Placering':'Placement','Upp':'Up','Ned':'Down','Kontakt':'Contact',
+'Enskilda jobb, utbildningar och kompetenser döljer du i just detta CV med ögat på posten under Innehåll.':'To hide a single job, education or skill in this CV only, use the eye on the entry under Content.',
+'Färgaccent':'Accent colour','Typsnitt för brödtext':'Body font','Grundstorlek':'Base size','Sidomarginal':'Side margin','Toppmarginal':'Top margin','Stäng':'Close','Mallens standard':"Template default",'Storlek':'Size','Tjocklek':'Weight','Tunn':'Light','Normal':'Regular','Halvfet':'Semibold','Fet':'Bold',
+'Bokstäver':'Letters','Teckenavstånd':'Letter spacing','Avstånd under':'Space below','Avstånd ovanför':'Space above','Standard':'Default',"CV:ts färg":"The CV's colour",'Radavstånd':'Line height','Rubrikstil':'Heading style','Ren':'Plain','Linje':'Line','Under':'Underline','Stapel':'Bar','Prick':'Dot','Platta':'Fill',
+'Avstånd mellan poster':'Space between entries','Stil':'Style','Rak':'Upright','Kursiv':'Italic','Justering':'Alignment','Vänster':'Left','Raka kanter':'Justified','Avstånd mellan stycken':'Space between paragraphs','Avstånd mellan rader':'Space between rows',
+'Öppna länk':'Open link','Öppna länken':'Open the link','Understrykning':'Underline','Nej':'No','Ja':'Yes','Form':'Shape','Oval':'Oval','Kant':'Border','Ingen':'None','Vit':'White','Flytta i sidled':'Move sideways','Flytta i höjdled':'Move up or down','Bakgrund':'Background','Text i spalten':'Text in the column','Ljus':'Light','Mörk':'Dark','Bredd':'Width',
+'Dra för att flytta':'Drag to move','Inställningar':'Settings','Ljust':'Light','Mörkt':'Dark','Appens färg. Färgen på själva CV:t väljer du under Utseende.':"The app's colour. You choose the CV's own colour under Design.",'Konto':'Account',
+'Logga in för att spara dina CV:n på ditt konto och komma åt dem på alla enheter.':'Sign in to save your CVs to your account and reach them on all your devices.','Fortsätt med Google':'Continue with Google','Synka nu':'Sync now','Logga ut':'Sign out','Synkar…':'Syncing…',
+'Säkerhetskopia':'Backup','Exportera (JSON)':'Export (JSON)','Importera':'Import','Allt sparas automatiskt i den här webbläsaren.':'Everything is saved automatically in this browser.','Allt sparas automatiskt i den här webbläsaren och på ditt konto.':'Everything is saved automatically in this browser and to your account.',
+'Om':'About','Sök efter uppdateringar':'Check for updates','Radera':'Delete','Radera allt och börja om':'Delete everything and start over','Tryck igen för att radera allt':'Tap again to delete everything','Appens språk':'App language',
+'Nytt dokument':'New document','Alla versioner använder samma uppgifter. Du ändrar bara utseende, språk och vilka poster som syns.':'All versions use the same details. You only change the design, language and which entries show.','Ny CV-version':'New CV version','Nytt personligt brev':'New cover letter','Personliga brev':'Cover letters',
+'Brevet':'The letter','Namn på brevet':'Letter name','Utseende från CV':'Design from CV','Kopiera brevet':'Copy letter','Ta bort brevet':'Delete letter','Mottagare':'Recipient','Företag':'Company','Text':'Text','Rubrik':'Subject','Brevtext':'Letter text','Avslutning':'Closing','t.ex. Anna Andersson, rekryterare':'e.g. Anna Andersson, recruiter','Skriv ditt brev i fältet till vänster…':'Write your letter in the field on the left…',
+'Kunde inte spara':'Could not save','Lagringen är full: ta bort ett foto eller exportera en backup':'Storage is full: remove a photo or export a backup','Ångra':'Undo','Flyttat':'Moved','All anpassning återställd':'All customisation reset','Borttaget':'Removed','Posten':'The entry','Namnteckningen borttagen':'Signature removed','Fotot borttaget':'Photo removed',
+'Ny version':'New version','Ändra mall, färger och vilka poster som syns utan att påverka originalet':'Change template, colours and which entries show without affecting the original','Det här är din enda CV-version':'This is your only CV version','Skapa en ny innan du tar bort den':'Create a new one before deleting it','Version borttagen':'Version deleted','Brevet borttaget':'Letter deleted',
+'PDF fungerar på den vanliga sidan':'PDF works on the normal site','Allt raderat':'Everything deleted','Exemplet är tillbaka':'The example is back','Importerat':'Imported','Kunde inte importera':'Could not import','Det här är ingen CV-fil':'This is not a CV file','Ny version finns':'New version available','Ladda om':'Reload','Du har senaste versionen':'You have the latest version',
+'Kunde inte söka efter uppdateringar':'Could not check for updates','Kontrollera anslutningen':'Check your connection','Kunde inte ladda inloggningen':'Could not load sign-in','Utloggad':'Signed out','Dina dokument finns kvar i den här webbläsaren':'Your documents stay in this browser','Hämtat från ditt konto':'Loaded from your account','Sparat på ditt konto':'Saved to your account',
+'Synkningen misslyckades':'Sync failed','Inloggad':'Signed in','Dina CV:n sparas nu på ditt konto':'Your CVs are now saved to your account','Inloggningen misslyckades':'Sign-in failed','Lägg till ett foto under Innehåll':'Add a photo under Content','Lägg till en namnteckning under Innehåll':'Add a signature under Content',
+'Använd samma text på båda språken':'Use the same text in both languages','Dokument':'Document','Spara som PDF':'Save as PDF','Nytt dokument':'New document'};
+const EN_RX=[[/^Återställ all anpassning \((\d+)\)$/,(m)=>`Reset all customisation (${m[1]})`],[/^Återställ (.+)$/,m=>'Reset '+(EN[m[1][0].toUpperCase()+m[1].slice(1)]||m[1]).toLowerCase()],
+ [/^Rubrik för (.+)$/,m=>'Heading for '+(EN[m[1]]||m[1])],[/^Version (.+)$/,m=>'Version '+m[1]],[/^Appfärg (.+)$/,m=>'App colour '+m[1]],[/^Senast synkat (.+)$/,m=>'Last synced '+(m[1]==='aldrig'?'never':m[1])],
+ [/^(.+) återställt$/,m=>(EN[m[1]]||m[1])+' reset'],[/^(.+) syns inte i det här CV:t$/,m=>(EN[m[1]]||m[1])+' is not in this CV'],[/^sida (\d+) ↓$/,m=>`page ${m[1]} ↓`],[/^Öppna (.+) och tryck PDF där$/,m=>`Open ${m[1]} and press PDF there`]];
+function trUI(s){const t=s.trim();if(!t)return s;let r=EN[t];if(r==null)for(const[rx,f]of EN_RX){const m=t.match(rx);if(m){r=f(m);break}}return r==null?s:s.replace(t,r)}
+const SKIP='#sheet .cv,[translate=no],textarea,script,style,option.ud';
+function i18nNode(n){const en=S.ui==='en';
+ if(n.nodeType===3){const p=n.parentElement;if(!p||p.closest(SKIP)&&!p.matches('.pgnote'))return;const orig=n.__sv??n.nodeValue;if(en){const t=trUI(orig);if(t!==orig){n.__sv=orig;if(n.nodeValue!==t)n.nodeValue=t}}else if(n.__sv!=null){n.nodeValue=n.__sv;delete n.__sv}return}
+ if(n.nodeType!==1||(n.closest(SKIP)&&!n.matches('.grip')))return;
+ for(const a of['placeholder','title','aria-label','label']){if(!n.hasAttribute(a)||(a==='placeholder'&&n.dataset.lang))continue;const keep=(n.__svA=n.__svA||{});const orig=keep[a]??n.getAttribute(a);
+  if(en){const t=trUI(orig);if(t!==orig){keep[a]=orig;if(n.getAttribute(a)!==t)n.setAttribute(a,t)}}else if(keep[a]!=null){n.setAttribute(a,keep[a]);delete keep[a]}}
+ for(const c of n.childNodes)i18nNode(c)}
+function i18nAll(){document.documentElement.lang=S.ui==='en'?'en':'sv';i18nNode(document.body)}
+new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')i18nNode(m.target);else if(m.type==='attributes')i18nNode(m.target);else m.addedNodes.forEach(i18nNode)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+
 async function checkVersion(manual){try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();
  if(j.version&&j.version!==APP_VERSION)toast('Ny version finns',`${esc(j.version)} · ${esc(j.date||'')}`,'Ladda om',()=>location.reload(),20000);else if(manual)toast('Du har senaste versionen',`${APP_VERSION} · ${APP_DATE}`)}catch(e){if(manual)toast('Kunde inte söka efter uppdateringar','Kontrollera anslutningen')}}
 
@@ -871,7 +928,7 @@ async function syncNow(quiet){if(!SBU||syncing)return;syncing=true;renderAcct();
   SYNC.at=Math.max(lu,ru);SYNC.last=Date.now();saveSync()}
  catch(e){toast('Synkningen misslyckades',esc(e.message||e))}finally{syncing=false;renderAcct()}}
 function acctHTML(){if(!SBU)return`<p class="hint" style="margin:0">Logga in för att spara dina CV:n på ditt konto och komma åt dem på alla enheter.</p><button class="gbtn" id="inBtn"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Fortsätt med Google</button>`;
- const m=SBU.user_metadata||{};return`<div class="who">${m.avatar_url?`<img src="${esc(m.avatar_url)}" alt="" referrerpolicy="no-referrer">`:`<span class="av">${esc((m.full_name||SBU.email||'?')[0])}</span>`}<div><b>${esc(m.full_name||SBU.email)}</b><div class="hint" style="margin:0">${syncing?'Synkar…':'Senast synkat '+(SYNC.last?new Date(SYNC.last).toLocaleString('sv-SE'):'aldrig')}</div></div></div><div class="row"><button class="pri" id="syncBtn">Synka nu</button><button id="outBtn">Logga ut</button></div>`}
+ const m=SBU.user_metadata||{};return`<div class="who" translate="no">${m.avatar_url?`<img src="${esc(m.avatar_url)}" alt="" referrerpolicy="no-referrer">`:`<span class="av">${esc((m.full_name||SBU.email||'?')[0])}</span>`}<div><b>${esc(m.full_name||SBU.email)}</b><div class="hint" style="margin:0">${syncing?'Synkar…':'Senast synkat '+(SYNC.last?new Date(SYNC.last).toLocaleString('sv-SE'):'aldrig')}</div></div></div><div class="row"><button class="pri" id="syncBtn">Synka nu</button><button id="outBtn">Logga ut</button></div>`}
 function renderAcct(){const b=$('#acctBtn'),m=SBU?.user_metadata||{};b.innerHTML=SBU&&m.avatar_url?`<img src="${esc(m.avatar_url)}" alt="" referrerpolicy="no-referrer">`:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
  if($('#panel')&&$('.who, #inBtn'))openSettings()}
 $('#acctBtn').onclick=openSettings;
@@ -881,7 +938,7 @@ $('#acctBtn').onclick=openSettings;
 addEventListener('visibilitychange',()=>{if(document.hidden&&SBU)syncNow(true)});
 
 /* ---------- start ---------- */
-applyS();renderAcct();renderEditor();document.fonts?.ready.then(fitPaper);setTimeout(()=>checkVersion(false),1500);
+applyS();renderAcct();renderEditor();i18nAll();document.fonts?.ready.then(fitPaper);setTimeout(()=>checkVersion(false),1500);
 </script>
 </body>
 </html>
