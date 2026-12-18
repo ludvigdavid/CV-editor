@@ -151,14 +151,15 @@ main.ws{display:grid;grid-template-columns:minmax(380px,500px) 1fr;height:calc(1
 .cv .tags{display:flex;flex-wrap:wrap;gap:.35em}
 .cv .tags span{border:1px solid color-mix(in srgb,var(--c) 35%,transparent);border-radius:99px;padding:.05em .6em;font-size:.9em}
 .cv .ct{display:grid;gap:.25em;font-size:.95em}
-.cv .ct div{overflow-wrap:anywhere}
+.cv .ct{grid-template-columns:minmax(0,1fr)}.cv .ct div{overflow-wrap:break-word;min-width:0}
+.cv .fit{white-space:nowrap;display:block;overflow:visible}
 .cv .ct b{font-weight:600;display:block;font-size:.8em;text-transform:uppercase;letter-spacing:.08em;opacity:.7}
 .cv .pic{width:34mm;height:34mm;object-fit:cover;flex:none}
 .cv .pic.round{border-radius:50%}.cv .pic.square{border-radius:3mm}
 .cv a{color:inherit;text-decoration:none}
 
 /* modern: coloured sidebar */
-.cv.modern{display:grid;grid-template-columns:68mm 1fr;min-height:297mm}
+.cv.modern{display:grid;grid-template-columns:var(--sw,68mm) 1fr;min-height:297mm}
 .cv.modern .sb{background:var(--c);color:#fff;padding:14mm 8mm 12mm 9mm}
 .cv.modern .sb h2{color:#fff}.cv.modern .sb h2::after{background:rgba(255,255,255,.35)}
 .cv.modern .sb .dt,.cv.modern .sb .org{color:rgba(255,255,255,.82)}
@@ -198,7 +199,7 @@ main.ws{display:grid;grid-template-columns:minmax(380px,500px) 1fr;height:calc(1
 .cv.studio h2::after{display:none}
 .cv.studio .sum{padding:4.15mm 0 0}.cv.studio .sum h2{font-family:var(--hf);margin-bottom:2.6mm}
 .cv.studio .txt{color:var(--mut);text-align:justify}
-.cv.studio .cols{display:grid;grid-template-columns:70.9mm 1fr;gap:4.6mm;margin:5.1mm -.6mm 0 -2.6mm}
+.cv.studio .cols{display:grid;grid-template-columns:var(--sw,70.9mm) 1fr;gap:4.6mm;margin:5.1mm -.6mm 0 -2.6mm}
 .cv.studio .card2{background:#f4f4f5;border-radius:3mm;padding:4.4mm 2.6mm 4mm 3.1mm;align-self:start}
 .cv.studio .mcol{padding-top:4.4mm}
 .cv.studio .sec+.sec{border-top:1px solid #e3e3e6;margin-top:calc(4mm*var(--gap));padding-top:calc(4mm*var(--gap))}
@@ -288,7 +289,7 @@ main.ws{display:grid;grid-template-columns:minmax(380px,500px) 1fr;height:calc(1
 <input type="file" id="importIn" accept=".json,application/json" hidden>
 
 <script>
-const APP_VERSION='1.1.0',APP_DATE='2026-12-18 19:43:06';
+const APP_VERSION='1.1.1',APP_DATE='2026-12-18 19:46:10';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -357,7 +358,7 @@ function sectionHTML(key,v,l,where){
  const lnk=(url,text)=>url?`<a href="${esc(safeUrl(url))}">${esc(text||url)}</a>`:esc(text||'');
  if(key==='profile'){const t=v.summary?tx(v.summary,l):tx(D.summary,l);return t?h(T('profile'))+`<div class="txt">${esc(t)}</div>`:''}
  if(key==='contact'){const rows=[[W[l].phone,P.phone],[W[l].email,P.email],[W[l].address,[P.address,[P.postal,P.city].filter(Boolean).join(' '),P.country].filter(Boolean).join(', ')],[W[l].linkedin,P.linkedin],[W[l].web,P.website],[W[l].born,v.showBirth?birth(P.birth,l):''],[W[l].license,tx(P.license,l)]].filter(r=>r[1]);
-  if(!rows.length)return'';return h(T('contact'))+`<div class="ct">${rows.map(([k,x])=>`<div><b>${esc(k)}</b>${esc(x)}</div>`).join('')}</div>`}
+  if(!rows.length)return'';const one=[W[l].phone,W[l].email,W[l].linkedin,W[l].web];return h(T('contact'))+`<div class="ct">${rows.map(([k,x])=>`<div><b>${esc(k)}</b>${one.includes(k)?`<span class="fit">${esc(x)}</span>`:esc(x)}</div>`).join('')}</div>`}
  if(['experience','education','projects','merits'].includes(key)){const list=on(Sx[key]);if(!list.length)return'';
   return h(T(key))+list.map(e=>{const ed=key==='education',pj=key==='projects';
    const title=tx(ed?e.degree:pj?e.name:e.role,l),org=ed?e.school:pj?'':e.org,dt=span(e,l,v.dates),type=tx(e.type,l),desc=tx(e.desc,l);
@@ -378,7 +379,8 @@ function sectionHTML(key,v,l,where){
  if(key==='references'){const t=tx(D.references,l)||W[l].refDefault;return h(T('references'))+`<div class="txt">${esc(t)}</div>`}
  return'';
 }
-function cvStyle(v){return`--c:${v.accent};--fs:${v.size}pt;--gap:${v.spacing};--cvf:'${v.font}'`}
+function cvStyle(v){return`--c:${v.accent};--fs:${v.size}pt;--gap:${v.spacing};--cvf:'${v.font}'${v.sideW?`;--sw:${v.sideW}mm`:''}`}
+const SIDEW={modern:68,studio:70.9};
 function photoHTML(v){return v.photo&&D.profile.photo?`<img class="pic ${v.photoShape}" src="${D.profile.photo}" alt="">`:''}
 const CI={mail:'<svg viewBox="0 0 24 24"><path d="M2 5h20v14H2zm2 2v.5l8 5 8-5V7zm0 2.9V17h16V9.9l-8 5z"/></svg>',tel:'<svg viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>',pin:'<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>',in:'<svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zm4.3 7.2H5.2V18h2.1zM6.2 6a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM18.8 13.3c0-2.2-1.2-3.3-2.9-3.3-1.3 0-1.9.7-2.2 1.2v-1h-2.1V18h2.1v-4.2c0-1.1.4-1.8 1.4-1.8s1.5.8 1.5 1.8V18h2.2z"/></svg>',web:'<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-3a15 15 0 0 0-1.3-3.6A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4zM4.3 14a8 8 0 0 1 0-4h3.4a16 16 0 0 0 0 4zm.8 2h3a15 15 0 0 0 1.3 3.6A8 8 0 0 1 5.1 16zm3-8h-3a8 8 0 0 1 4.3-3.6C8.8 5.5 8.4 6.7 8.1 8zM12 20c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.8-1.9 4zm2.3-6H9.7a14 14 0 0 1 0-4h4.6a14 14 0 0 1 0 4zm.3 5.6c.6-1.1 1-2.3 1.3-3.6h3a8 8 0 0 1-4.3 3.6zm1.7-5.6a16 16 0 0 0 0-4h3.4a8 8 0 0 1 0 4z"/></svg>',cal:'<svg viewBox="0 0 24 24"><path d="M7 2h2v2h6V2h2v2h3v18H4V4h3zm-1 8v10h12V10z"/></svg>'};
 function studioContact(v){const l=v.lang,P=D.profile;const c=v.layout.find(x=>x.key==='contact');if(c&&!c.show)return'';
@@ -422,7 +424,9 @@ function renderLetter(L){
 function renderPaper(){const d=cur();if(!d)return;$('#sheet').innerHTML=D.active.kind==='letter'?renderLetter(d):renderCV(d);fitPaper();
  document.title=(D.active.kind==='letter'?(d.lang==='en'?'Cover letter':'Personligt brev'):'CV')+' – '+[D.profile.first,D.profile.last].filter(Boolean).join(' ')}
 /* scale the A4 sheet to the space available and mark where pages break */
-function fitPaper(){const st=$('#stage'),pw=$('#pw'),sh=$('#sheet');if(!st.offsetWidth)return;
+/* one-line items (e-mail, links) that are too wide get a smaller font instead of breaking mid-word */
+function fitText(){for(const e of $$('#sheet .fit')){e.style.fontSize='';const box=e.parentElement.clientWidth;let k=1;while(e.scrollWidth>box&&k>.62){k-=.04;e.style.fontSize=k+'em'}}}
+function fitPaper(){fitText();const st=$('#stage'),pw=$('#pw'),sh=$('#sheet');if(!st.offsetWidth)return;
  const avail=st.clientWidth-(innerWidth<=900?20:56),w=sh.offsetWidth,k=Math.min(1,avail/w);
  pw.style.transform=`scale(${k})`;pw.style.width=w+'px';pw.style.height=sh.offsetHeight*k+'px';pw.style.marginLeft=Math.max(0,(st.clientWidth-w*k)/2-(innerWidth<=900?10:28))+'px';
  sh.querySelectorAll('.pgnote').forEach(n=>n.remove());const pageH=sh.offsetWidth*297/210,pages=Math.ceil((sh.scrollHeight-2)/pageH);
@@ -476,6 +480,7 @@ function editorDesign(){const v=cur();const two=v.template==='modern'||v.templat
  +card('style','Färg och typsnitt',`<label class="f"><span>Färg</span><div class="sw">${SWATCH.map(c=>`<button data-acc="${c}" class="${v.accent===c?'on':''}" style="background:${c}" aria-label="${c}"></button>`).join('')}<input type="color" id="accPick" value="${v.accent}" title="Egen färg"></div></label>
   <label class="f"><span>Typsnitt</span><select data-k="variants.#${v.id}.font">${FONTS.map(f=>`<option${v.font===f?' selected':''}>${f}</option>`).join('')}</select></label>
   <label class="f"><span>Textstorlek</span><div class="rng"><input type="range" min="9" max="12" step=".25" data-k="variants.#${v.id}.size" data-num="1" value="${v.size}"><output>${v.size} pt</output></div></label>
+  ${SIDEW[v.template]?`<label class="f"><span>Sidospaltens bredd</span><div class="rng"><input type="range" min="50" max="95" step="1" data-k="variants.#${v.id}.sideW" data-num="1" value="${Math.round(v.sideW||SIDEW[v.template])}"><output>${Math.round(v.sideW||SIDEW[v.template])} mm</output></div></label>`:''}
   <label class="f"><span>Luft mellan delar</span><div class="rng"><input type="range" min=".6" max="1.6" step=".1" data-k="variants.#${v.id}.spacing" data-num="1" value="${v.spacing}"><output>${Math.round(v.spacing*100)} %</output></div></label>
   <label class="f"><span>Datum</span><select data-k="variants.#${v.id}.dates"><option value="month"${v.dates==='month'?' selected':''}>maj 2023</option><option value="num"${v.dates==='num'?' selected':''}>2023-05</option><option value="cap"${v.dates==='cap'?' selected':''}>Maj 2023 - Idag</option><option value="year"${v.dates==='year'?' selected':''}>2023</option></select></label>
   <label class="f"><span>Beskrivningar</span><select data-k="variants.#${v.id}.desc"><option value="bullets"${v.desc!=='para'?' selected':''}>Punktlista</option><option value="para"${v.desc==='para'?' selected':''}>Stycken</option></select></label>
@@ -508,7 +513,7 @@ function renderDocSel(){$('#docSel').innerHTML=`<optgroup label="CV">${D.variant
 /* typing updates the data and the paper, without redrawing the editor (so focus stays) */
 $('#side').addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;
  let val=t.type==='checkbox'?t.checked:t.dataset.num?+t.value:t.value;setP(k,val,!!t.dataset.bi);
- if(t.type==='range'){const o=t.parentElement.querySelector('output');if(o)o.textContent=k.endsWith('.spacing')?Math.round(val*100)+' %':k.endsWith('.size')?val+' pt':val+' / 5'}
+ if(t.type==='range'){const o=t.parentElement.querySelector('output');if(o)o.textContent=k.endsWith('.spacing')?Math.round(val*100)+' %':k.endsWith('.size')?val+' pt':k.endsWith('.sideW')?val+' mm':val+' / 5'}
  const eh=t.closest('.entry')?.querySelector('.ehead b');if(eh&&t.closest('label')===t.closest('.entry').querySelector('label.f')&&t.type!=='checkbox')eh.textContent=t.value||'Ny post';
  if(k.endsWith('.name'))renderDocSel();
  save();renderPaper()});
