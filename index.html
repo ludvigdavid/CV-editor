@@ -258,13 +258,13 @@ main.ws{display:grid;grid-template-columns:minmax(380px,500px) 1fr;height:calc(1
 .dropline{position:absolute;height:3px;border-radius:3px;background:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent);pointer-events:none;z-index:9}
 .dropcol{position:absolute;border:2px dashed var(--acc);border-radius:8px;pointer-events:none;z-index:8;background:color-mix(in srgb,var(--acc) 8%,transparent)}
 .dragchip{position:fixed;z-index:90;pointer-events:none;background:var(--acc);color:#fff;font:600 13px var(--ui);padding:7px 12px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.25);transform:translate(12px,-50%)}
-.cv[data-h2] h2{display:flex!important;align-items:center;gap:.6em}
-.cv[data-h2] h2::before,.cv[data-h2] h2::after{content:none!important;display:none!important}
-.cv[data-h2=line] h2::after{content:''!important;display:block!important;flex:1;height:1px;background:currentColor;opacity:.35}
-.cv[data-h2=under] h2{border-bottom:1.5px solid var(--c);padding-bottom:.3em}
-.cv[data-h2=bar] h2::before{content:''!important;display:block!important;width:.22em;align-self:stretch;background:var(--c);border-radius:2px}
-.cv[data-h2=fill] h2{background:color-mix(in srgb,var(--c) 13%,transparent);padding:.32em .6em;border-radius:.35em}
-.cv[data-h2=dot] h2::before{content:''!important;display:block!important;width:.45em;height:.45em;border-radius:50%;background:var(--c);flex:none}
+.cv h2.dd{display:flex!important;align-items:center;gap:.6em}
+.cv h2.dd::before,.cv h2.dd::after{content:none!important;display:none!important}
+.cv h2.d-line::after{content:''!important;display:block!important;flex:1;height:1px;background:currentColor;opacity:.35}
+.cv h2.d-under{border-bottom:1.5px solid var(--c);padding-bottom:.3em}
+.cv h2.d-bar::before{content:''!important;display:block!important;width:.22em;align-self:stretch;background:var(--c);border-radius:2px}
+.cv h2.d-fill{background:color-mix(in srgb,var(--c) 13%,transparent);padding:.32em .6em;border-radius:.35em}
+.cv h2.d-dot::before{content:''!important;display:block!important;width:.45em;height:.45em;border-radius:50%;background:var(--c);flex:none}
 /* the floating panel */
 #pop{position:fixed;z-index:70;width:316px;max-height:min(78vh,640px);display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.28);animation:popin .16s ease}
 @keyframes popin{from{opacity:0;transform:translateY(6px) scale(.98)}}
@@ -348,7 +348,7 @@ main.ws{display:grid;grid-template-columns:minmax(380px,500px) 1fr;height:calc(1
 <input type="file" id="importIn" accept=".json,application/json" hidden>
 
 <script>
-const APP_VERSION='1.4.1',APP_DATE='2026-12-18 21:37:56';
+const APP_VERSION='1.4.2',APP_DATE='2026-12-18 21:39:53';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -429,7 +429,7 @@ function birth(b,l){if(!b)return'';const[y,m,d]=b.split('-');return l==='en'?`${
 
 /* ---------- rendering the paper ---------- */
 function sectionHTML(key,v,l,where){
- const P=D.profile,Sx=D.sections,T=k=>(v.titles&&v.titles[k])||W[l][k],h=t=>`<h2 data-el="h2">${esc(t)}</h2>`,on=arr=>(arr||[]).filter(e=>!v.hide[e.id]),st=v.template==='studio';
+ const P=D.profile,Sx=D.sections,T=k=>(v.titles&&v.titles[k])||W[l][k],h=t=>{const d=decoFor(v);return`<h2 data-el="h2"${d?` class="dd d-${d}"`:''}>${esc(t)}</h2>`},on=arr=>(arr||[]).filter(e=>!v.hide[e.id]),st=v.template==='studio';
  const lnk=(url,text)=>url?aT(safeUrl(url),esc(text||url)):esc(text||'');
  if(key==='profile'){const t=v.summary?tx(v.summary,l):tx(D.summary,l);return t?h(T('profile'))+`<div class="txt" data-el="body">${esc(t)}</div>`:''}
  if(key==='contact'){const rows=[[W[l].phone,P.phone],[W[l].email,P.email],[W[l].address,[P.address,[P.postal,P.city].filter(Boolean).join(' '),P.country].filter(Boolean).join(', ')],[W[l].linkedin,P.linkedin],[W[l].web,P.website],[W[l].born,v.showBirth?birth(P.birth,l):''],[W[l].license,tx(P.license,l)]].filter(r=>r[1]);
@@ -454,7 +454,10 @@ function sectionHTML(key,v,l,where){
  if(key==='references'){const t=tx(D.references,l)||W[l].refDefault;return h(T('references'))+`<div class="txt" data-el="body">${esc(t)}</div>`}
  return'';
 }
-function cvAttr(v){const d=v.st&&v.st.h2&&v.st.h2.deco;return`style="${cvStyle(v)}" data-v="${v.id}" data-el="page"${d?` data-h2="${d}"`:''}`}
+function cvAttr(v){return`style="${cvStyle(v)}" data-v="${v.id}" data-el="page"`}
+/* which column is being drawn, so a heading can take that column's style */
+let RZONE='';
+function decoFor(v){const st=v.st||{};return(RZONE&&st['h2@'+RZONE]&&st['h2@'+RZONE].deco)||(st.h2&&st.h2.deco)||''}
 function cvStyle(v){return`--c:${v.accent};--fs:${v.size}pt;--gap:${v.spacing};--cvf:'${v.font}'${v.sideW?`;--sw:${v.sideW}mm`:''}`}
 const SIDEW={modern:68,studio:70.9};
 const grip=()=>'<i class="grip" data-grip title="Dra för att flytta" aria-hidden="true"></i>';
@@ -468,15 +471,15 @@ function sigHTML(v){return v.signature&&D.profile.signature?`<img class="sgn" da
 function renderStudio(v){const l=v.lang,P=D.profile,vis=v.layout.filter(x=>x.show);
  const sec=x=>{const h=sectionHTML(x.key,v,l);return h?`<div class="sec sx" data-sec="${x.key}">${grip()}${h}</div>`:''};
  const prof=vis.find(x=>x.key==='profile'),rest=vis.filter(x=>x.key!=='profile'&&x.key!=='contact');
- const side=rest.filter(x=>x.col==='side').map(sec).join(''),main=rest.filter(x=>x.col!=='side').map(sec).join('');
+ RZONE='side';const side=rest.filter(x=>x.col==='side').map(sec).join('');RZONE='main';const main=rest.filter(x=>x.col!=='side').map(sec).join('');
  return`<div class="cv studio" ${cvAttr(v)}><div class="head"><div class="hx"><h1 data-el="name">${esc(P.first)}${P.last?'<br>'+esc(P.last):''}</h1>${tx(P.title,l)?`<div class="sub" data-el="title">${esc(tx(P.title,l))}</div>`:''}${studioContact(v)}</div>${photoHTML(v)}</div>
-  ${prof?`<div class="sum">${sectionHTML('profile',v,l)}</div>`:''}<div class="cols"><div class="card2" data-el="card" data-col="side">${side}</div><div class="mcol" data-col="main">${main}</div></div>${sigHTML(v)}</div>`}
+  ${prof?`<div class="sum">${sectionHTML('profile',v,l)}</div>`:''}${(RZONE='','')}<div class="cols"><div class="card2" data-el="card" data-col="side">${side}</div><div class="mcol" data-col="main">${main}</div></div>${sigHTML(v)}</div>`}
 function renderCV(v){
- if(v.template==='studio')return renderStudio(v);
+ RZONE='';if(v.template==='studio')return renderStudio(v);
  const l=v.lang,P=D.profile,name=esc([P.first,P.last].filter(Boolean).join(' ')),title=esc(tx(P.title,l)),vis=v.layout.filter(x=>x.show);
  const head=`<div class="head">${v.template==='classic'?photoHTML(v):''}<div class="hx">${v.template==='minimal'?photoHTML(v):''}<h1 data-el="name">${name}</h1>${title?`<div class="sub" data-el="title">${title}</div>`:''}${v.template!=='modern'?contactLine(v):''}</div></div>`;
  if(v.template==='modern'){
-  const sx=x=>{const h=sectionHTML(x.key,v,l);return h?`<div class="sx" data-sec="${x.key}">${grip()}${h}</div>`:''};const side=vis.filter(x=>x.col==='side').map(sx).join(''),main=vis.filter(x=>x.col!=='side').map(sx).join('');
+  const sx=x=>{const h=sectionHTML(x.key,v,l);return h?`<div class="sx" data-sec="${x.key}">${grip()}${h}</div>`:''};RZONE='side';const side=vis.filter(x=>x.col==='side').map(sx).join('');RZONE='main';const main=vis.filter(x=>x.col!=='side').map(sx).join('');RZONE='';
   return`<div class="cv modern" ${cvAttr(v)}><div class="sb" data-el="card" data-col="side">${photoHTML(v)}${side}</div><div class="mn" data-col="main">${head}${main}${sigHTML(v)}</div></div>`}
  // one column: the contact details live in the header line; short sidebar-type sections sit two by two
  const body=[];let pair=[];
@@ -564,8 +567,10 @@ const CT={
  my:{l:'Toppmarginal',t:'range',min:4,max:35,step:.5,f:mmF}};
 const PXMM=96/25.4;
 /* the stored overrides become one stylesheet, scoped to this CV version */
-function customCSS(v){const st=v.st||{},id=v.id,R=`.cv[data-v="${id}"]`,q=k=>k==='page'?R:`${R} [data-el="${k}"]`,out=[];
- for(const k in st){const o=st[k]||{},d=[];
+function customCSS(v){const st=v.st||{},id=v.id,R=`.cv[data-v="${id}"]`,out=[];
+ for(const key in st){const o=st[key]||{},d=[],k=baseK(key),z=zoneK(key);
+  const zs=sel=>z==='side'?`${R} [data-el="card"] ${sel}`:z==='main'?`${R} ${sel}:not([data-el="card"] *)`:`${R} ${sel}`;
+  const q=()=>k==='page'?R:zs(`[data-el="${k}"]`);
   if(o.font)d.push(`font-family:'${o.font}',var(--cvf),sans-serif`);
   if(o.size!=null)d.push(`font-size:calc(var(--fs)*${o.size})`);
   if(o.weight)d.push(`font-weight:${o.weight}`);
@@ -582,27 +587,33 @@ function customCSS(v){const st=v.st||{},id=v.id,R=`.cv[data-v="${id}"]`,q=k=>k==
    if(o.pborder)d.push(o.pborder==='none'?'border:0':o.pborder==='white'?'border:.9mm solid #fff':'border:.9mm solid var(--c)');}
   if(k==='photo'||k==='sig'){if(o.x||o.y)d.push(`transform:translate(${o.x||0}mm,${o.y||0}mm)`);if(k==='sig'&&o.swidth!=null)d.push(`width:${o.swidth}mm`)}
   if(k==='card'){if(o.bg)d.push(`background:${o.bg}`);if(o.radius!=null)d.push(`border-radius:${o.radius}mm`);
-   if(o.fg){const c=o.fg==='light'?'#fff':'#24242a';d.push(`color:${c}`);out.push(`${q(k)} :is(h2,.dt,.org,.m,.skd,.ct b,a){color:inherit!important}${q(k)} :is(.dt,.org,.m,.skd){opacity:.78}${q(k)} h2::after{background:currentColor!important;opacity:.3}`)}}
+   if(o.fg){const c=o.fg==='light'?'#fff':'#24242a';d.push(`color:${c}`);out.push(`${q()} :is(h2,.dt,.org,.m,.skd,.ct b,a){color:inherit!important}${q()} :is(.dt,.org,.m,.skd){opacity:.78}${q()} h2::after{background:currentColor!important;opacity:.3}`)}}
   if(k==='page'){if(o.mx!=null||o.my!=null){const x=o.mx!=null?o.mx+'mm':null,y=o.my!=null?o.my+'mm':null;
    if(v.template==='modern'){out.push(`${R} .mn{${x?`padding-left:${x}!important;padding-right:${x}!important;`:''}${y?`padding-top:${y}!important`:''}}`);if(y)out.push(`${R} .sb{padding-top:${y}!important}`)}
    else out.push(`${R}{${x?`padding-left:${x}!important;padding-right:${x}!important;`:''}${y?`padding-top:${y}!important;`:''}}`)}}
-  if(k==='etitle'&&o.gap!=null)out.push(`${R} .it{margin-bottom:${o.gap}mm!important}`);
-  if(k==='skill'&&o.gap2!=null)out.push(`${R} :is(.sk,.sk2){margin-bottom:${o.gap2}mm!important}`);
-  if(k==='body'&&o.pgap!=null)out.push(`${R} :is(.ds p,.cv ul li){margin-bottom:${o.pgap}mm!important}`);
-  if(d.length&&k!=='page')out.push(`${q(k)}{${d.map(x=>x+'!important').join(';')}}`)}
+  if(k==='etitle'&&o.gap!=null)out.push(`${zs('.it')}{margin-bottom:${o.gap}mm!important}`);
+  if(k==='skill'&&o.gap2!=null)out.push(`${zs(':is(.sk,.sk2)')}{margin-bottom:${o.gap2}mm!important}`);
+  if(k==='body'&&o.pgap!=null)out.push(`${zs(':is(.ds p,ul li)')}{margin-bottom:${o.pgap}mm!important}`);
+  if(d.length&&k!=='page')out.push(`${q()}{${d.map(x=>x+'!important').join(';')}}`)}
  return out.length?`<style class="cust">${out.join('\n')}</style>`:''}
+/* in two-column templates, the side column and the main column have their own settings for these kinds */
+const ZK=new Set(['contact','h2','etitle','meta','date','body','skill','skilld','link']);
+const baseK=k=>k.split('@')[0],zoneK=k=>k.split('@')[1]||'';
+const inCard=e=>!!e.closest('[data-el="card"]');
+function keyFor(el,v){const b=el.dataset.el;if(!SIDEW[v.template]||!ZK.has(b))return b;return b+'@'+(inCard(el)?'side':'main')}
+function els(k){const b=baseK(k),z=zoneK(k);if(b==='page')return $$('#sheet .cv');return $$(`#sheet [data-el="${b}"]`).filter(e=>!z||(z==='side')===inCard(e))}
 const stOf=(v,k)=>((v.st=v.st||{})[k]=v.st[k]||{});
 /* starting values for the controls come from what is on the paper right now */
 function curVal(v,k,c){const C=CT[c];if(C.v){const x=v[C.v];return c==='show'?(x?'1':'0'):c==='width'?(x||SIDEW[v.template]||68):x}
  const o=(v.st&&v.st[k])||{};if(o[c]!=null&&o[c]!=='')return o[c];
- const el=k==='page'?$('#sheet .cv'):$(`#sheet [data-el="${k}"]`);if(!el)return C.t==='range'?C.min:'';const cs=getComputedStyle(el),base=parseFloat(getComputedStyle($('#sheet .cv')).fontSize);
+ const el=els(k)[0];if(!el)return C.t==='range'?C.min:'';const cs=getComputedStyle(el),base=parseFloat(getComputedStyle($('#sheet .cv')).fontSize);
  const pick={size:()=>parseFloat(cs.fontSize)/base,weight:()=>String(Math.round(+cs.fontWeight/100)*100).replace('500','400').replace('800','700').replace('900','700'),caps:()=>cs.textTransform==='uppercase'?'uppercase':'none',
   ls:()=>cs.letterSpacing==='normal'?0:parseFloat(cs.letterSpacing)/parseFloat(cs.fontSize),italic:()=>cs.fontStyle==='italic'?'italic':'normal',mt:()=>parseFloat(cs.marginTop)/PXMM,mb:()=>parseFloat(cs.marginBottom)/PXMM,
   lh:()=>cs.lineHeight==='normal'?1.3:parseFloat(cs.lineHeight)/parseFloat(cs.fontSize),align:()=>cs.textAlign==='justify'?'justify':'left',under:()=>cs.textDecorationLine.includes('underline')?'underline':'none',
-  deco:()=>'',gap:()=>parseFloat(getComputedStyle($('#sheet .it')||el).marginBottom)/PXMM,gap2:()=>parseFloat(getComputedStyle($('#sheet .sk,#sheet .sk2')||el).marginBottom)/PXMM,
-  pgap:()=>{const p=$('#sheet .ds p,#sheet li');return p?parseFloat(getComputedStyle(p).marginBottom)/PXMM:0},psize:()=>el.offsetWidth/PXMM,swidth:()=>el.offsetWidth/PXMM,x:()=>0,y:()=>0,
+  deco:()=>'',gap:()=>parseFloat(getComputedStyle(el.closest('.it')||el).marginBottom)/PXMM,gap2:()=>parseFloat(getComputedStyle(el.closest('.sk,.sk2')||el).marginBottom)/PXMM,
+  pgap:()=>{const p=el.querySelector('p,li');return p?parseFloat(getComputedStyle(p).marginBottom)/PXMM:0},psize:()=>el.offsetWidth/PXMM,swidth:()=>el.offsetWidth/PXMM,x:()=>0,y:()=>0,
   radius:()=>parseFloat(cs.borderTopLeftRadius)/PXMM,pborder:()=>'',fg:()=>'',color:()=>'',bg:()=>'',font:()=>'',
-  mx:()=>{const e=v.template==='modern'?$('#sheet .mn'):el;return parseFloat(getComputedStyle(e).paddingLeft)/PXMM},my:()=>{const e=v.template==='modern'?$('#sheet .mn'):el;return parseFloat(getComputedStyle(e).paddingTop)/PXMM}};
+  mx:()=>{const e=v.template==='modern'?$('#sheet .mn'):$('#sheet .cv');return parseFloat(getComputedStyle(e).paddingLeft)/PXMM},my:()=>{const e=v.template==='modern'?$('#sheet .mn'):$('#sheet .cv');return parseFloat(getComputedStyle(e).paddingTop)/PXMM}};
  const r=pick[c]?pick[c]():'';return typeof r==='number'?Math.round(r/(C.step||.01))*(C.step||.01):r}
 function ctlHTML(v,k,c){const C=CT[c],val=curVal(v,k,c),id=`${k}.${c}`,set=(v.st&&v.st[k]&&v.st[k][c]!=null&&v.st[k][c]!=='')||(C.v&&c!=='show'&&c!=='shape'&&c!=='width'?false:false);
  if(C.t==='range')return`<label class="pr"><span>${C.l}<em>${C.f?C.f(+val,v):val}</em></span><input type="range" data-c="${id}" min="${C.min}" max="${C.max}" step="${C.step}" value="${val}"></label>`;
@@ -611,12 +622,13 @@ function ctlHTML(v,k,c){const C=CT[c],val=curVal(v,k,c),id=`${k}.${c}`,set=(v.st
  if(C.t==='color'){const hex=/^#[0-9a-f]{6}$/i.test(val)?val:(v.accent||'#d6334a');return`<div class="pr"><span>${C.l}</span><div class="cs">${C.nodef?'':`<button class="def${!val?' on':''}" data-c="${id}" data-val="" title="Standard" aria-label="Standard"></button>`}${C.o.map(x=>`<button data-c="${id}" data-val="${x}" class="${val===x?'on':''}" style="background:${x==='var(--c)'?v.accent:x==='transparent'?'repeating-linear-gradient(45deg,#ddd 0 3px,#fff 0 6px)':x}" title="${x==='var(--c)'?'CV:ts färg':x}" aria-label="${x}"></button>`).join('')}<input type="color" data-c="${id}" value="${hex}" title="Egen färg"></div></div>`}
  return''}
 let POP=null;
-function selKind(k){$$('#sheet .sel').forEach(e=>e.classList.remove('sel'));if(k)$$(k==='page'?'#sheet .cv':`#sheet [data-el="${k}"]`).forEach(e=>e.classList.add('sel'))}
-function openPop(k,x,y,href){const v=cur();if(!v||D.active.kind!=='cv'||!KIND[k])return;if(k==='card'&&!SIDEW[v.template])return;const K=KIND[k];
+function selKind(k){$$('#sheet .sel').forEach(e=>e.classList.remove('sel'));if(k)els(k).forEach(e=>e.classList.add('sel'))}
+function openPop(k,x,y,href){const v=cur(),b=baseK(k),z=zoneK(k);if(!v||D.active.kind!=='cv'||!KIND[b])return;if(b==='card'&&!SIDEW[v.template])return;const K=KIND[b];
+ if(z&&v.st&&v.st[b]){v.st[b+'@main']=Object.assign(JSON.parse(JSON.stringify(v.st[b])),v.st[b+'@main']||{});v.st[b+'@side']=Object.assign(JSON.parse(JSON.stringify(v.st[b])),v.st[b+'@side']||{});delete v.st[b];save(false)}
  closePop(true);const p=document.createElement('div');p.id='pop';p.setAttribute('role','dialog');p.setAttribute('aria-label',K.n);p.dataset.k=k;
  const has=v.st&&v.st[k]&&Object.keys(v.st[k]).length;
- p.innerHTML=`<div class="pt"><div><b>${K.n}</b><small>${K.all}</small></div>${href?`<button id="popLink" title="Öppna länken">Öppna länk</button>`:''}<button class="x" id="popX" aria-label="Stäng"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="pb2">${K.c.map(c=>ctlHTML(v,k,c)).join('')}</div><div class="pf"><button id="popReset"${has?'':' disabled'}>Återställ ${K.n.toLowerCase()}</button></div>`;
+ p.innerHTML=`<div class="pt"><div><b>${K.n}</b><small><span>${K.all}</span>${z?`<span> · </span><span>${z==='side'?'i sidospalten':'i huvudspalten'}</span>`:''}</small></div>${href?`<button id="popLink" title="Öppna länken">Öppna länk</button>`:''}<button class="x" id="popX" aria-label="Stäng"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="pb2">${K.c.filter(c=>!(z&&CT[c].v)).map(c=>ctlHTML(v,k,c)).join('')}</div><div class="pf"><button id="popReset"${has?'':' disabled'}>Återställ ${K.n.toLowerCase()}</button></div>`;
  document.body.append(p);POP={k,href};if(href)p.querySelector('#popLink').onclick=()=>{window.open(href,'_blank','noopener')};
  if(innerWidth>900){const w=p.offsetWidth,h=p.offsetHeight;let L=x+16,T=y-40;if(L+w>innerWidth-12)L=x-w-16;if(L<12)L=12;if(T+h>innerHeight-12)T=innerHeight-h-12;if(T<70)T=70;p.style.left=L+'px';p.style.top=T+'px'}
  selKind(k);popEvents(p)}
@@ -626,7 +638,7 @@ function setCust(k,c,val,live){const v=cur(),C=CT[c];
  else{const o=stOf(v,k);if(val===''||val==null)delete o[c];else o[c]=C.t==='range'?+val:val;if(!Object.keys(o).length)delete v.st[k]}
  save();renderPaper();selKind(k);
  if(!live)refreshPop()}
-function refreshPop(){if(!POP)return;const p=$('#pop'),b=p.querySelector('.pb2'),top=b.scrollTop,v=cur(),k=POP.k;b.innerHTML=KIND[k].c.map(c=>ctlHTML(v,k,c)).join('');b.scrollTop=top;
+function refreshPop(){if(!POP)return;const p=$('#pop'),b=p.querySelector('.pb2'),top=b.scrollTop,v=cur(),k=POP.k;b.innerHTML=KIND[baseK(k)].c.filter(c=>!(zoneK(k)&&CT[c].v)).map(c=>ctlHTML(v,k,c)).join('');b.scrollTop=top;
  const has=v.st&&v.st[k]&&Object.keys(v.st[k]).length;p.querySelector('#popReset').disabled=!has}
 function popEvents(p){
  p.addEventListener('input',e=>{const t=e.target,c=t.dataset.c;if(!c)return;const[k,n]=c.split('.');setCust(k,n,t.value,t.type==='range');
@@ -635,18 +647,19 @@ function popEvents(p){
  p.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.id==='popX'){closePop();return}
   if(t.id==='popReset'){const v=cur(),k=POP.k,old=JSON.parse(JSON.stringify(v.st[k]||{}));delete v.st[k];save();renderPaper();selKind(k);refreshPop();
-   toast(`${KIND[k].n} återställt`,'','Ångra',()=>{cur().st[k]=old;save();renderPaper();refreshPop()});return}
+   toast(`${KIND[baseK(k)].n} återställt`,'','Ångra',()=>{cur().st[k]=old;save();renderPaper();refreshPop()});return}
   if(t.dataset.c&&t.dataset.val!=null){const[k,n]=t.dataset.c.split('.');setCust(k,n,t.dataset.val)}});
  /* drag the panel by its title bar */
  const bar=p.querySelector('.pt');bar.addEventListener('pointerdown',e=>{if(innerWidth<=900||e.target.closest('button'))return;const r=p.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;bar.setPointerCapture(e.pointerId);
   const mv=ev=>{p.style.left=Math.max(4,Math.min(innerWidth-r.width-4,ev.clientX-dx))+'px';p.style.top=Math.max(4,Math.min(innerHeight-60,ev.clientY-dy))+'px'};
   const up=()=>{bar.removeEventListener('pointermove',mv);bar.removeEventListener('pointerup',up)};bar.addEventListener('pointermove',mv);bar.addEventListener('pointerup',up)})}
 /* which kind is under the pointer: links inside the contact block count as contact details */
+function kindKey(el){return keyFor(el,cur())}
 function kindAt(t){let el=t.closest?.('[data-el]');if(!el)return null;if(el.dataset.el==='link'&&el.closest('[data-el="contact"]'))el=el.closest('[data-el="contact"]');return el}
 $('#sheet').addEventListener('click',e=>{if(e.target.closest('[data-grip]'))return;const a=e.target.closest('a');if(a&&(e.metaKey||e.ctrlKey))return;if(a)e.preventDefault();
- if(D.active.kind!=='cv')return;const el=kindAt(e.target);if(!el)return;openPop(el.dataset.el,e.clientX,e.clientY,a?a.href:'')});
-$('#sheet').addEventListener('mousemove',e=>{if(D.active.kind!=='cv'||$('#sheet').classList.contains('dragging'))return;const el=kindAt(e.target),k=el?.dataset.el||'';const sh=$('#sheet');
- if(sh.dataset.hov===k)return;$$('#sheet .hov').forEach(x=>x.classList.remove('hov'));if(k){sh.dataset.hov=k;$$(k==='page'?'#sheet .cv':`#sheet [data-el="${k}"]`).forEach(x=>x.classList.add('hov'))}else delete sh.dataset.hov});
+ if(D.active.kind!=='cv')return;const el=kindAt(e.target);if(!el)return;openPop(kindKey(el),e.clientX,e.clientY,a?a.href:'')});
+$('#sheet').addEventListener('mousemove',e=>{if(D.active.kind!=='cv'||$('#sheet').classList.contains('dragging'))return;const el=kindAt(e.target),k=el?kindKey(el):'';const sh=$('#sheet');
+ if(sh.dataset.hov===k)return;$$('#sheet .hov').forEach(x=>x.classList.remove('hov'));if(k){sh.dataset.hov=k;els(k).forEach(x=>x.classList.add('hov'))}else delete sh.dataset.hov});
 $('#sheet').addEventListener('mouseleave',()=>{$$('#sheet .hov').forEach(x=>x.classList.remove('hov'));delete $('#sheet').dataset.hov});
 document.addEventListener('pointerdown',e=>{if(!POP)return;if(e.target.closest('#pop,#sheet,.toast'))return;closePop()},true);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&POP)closePop()});
@@ -718,7 +731,7 @@ const FONTS=['Inter','Arimo','Montserrat','DM Sans','Work Sans','Raleway','IBM P
 function editorDesign(){const v=cur();const two=v.template==='modern'||v.template==='studio';
  const kinds=Object.keys(KIND).filter(k=>k!=='card'||SIDEW[v.template]),n=Object.keys(v.st||{}).length;
  return card('cust','Anpassa',`<div class="custhint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l7 17 2.5-7.5L21 11z"/></svg><span>Klicka på valfri del av CV:t, till exempel en rubrik eller ett datum, så ändrar du alla av samma sort. Dra i <b>⋮⋮</b> vid en rubrik för att flytta avsnittet.</span></div>
-  <div class="kchips">${kinds.map(k=>`<button data-kind="${k}" class="${v.st&&v.st[k]?'has':''}">${KIND[k].n}</button>`).join('')}</div>
+  <div class="kchips">${kinds.map(k=>`<button data-kind="${k}" class="${Object.keys(v.st||{}).some(x=>baseK(x)===k)?'has':''}">${KIND[k].n}</button>`).join('')}</div>
   ${n?`<button id="resetCust">Återställ all anpassning (${n})</button>`:''}`)
  +card('variant','Det här CV:t',`${fld('Namn på versionen',`variants.#${v.id}.name`,{ph:'t.ex. Controller · svenska'})}
   <label class="f"><span>Språk på rubriker och datum</span><div class="seg" id="cvLang"><button data-l="sv" class="${v.lang==='sv'?'on':''}">Svenska</button><button data-l="en" class="${v.lang==='en'?'on':''}">English</button></div></label>
@@ -770,7 +783,7 @@ $('#side').addEventListener('toggle',e=>{const c=e.target.closest?.('[data-card]
 $('#side').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const v=D.active.kind==='cv'?cur():null;
  if(t.dataset.kind){const k=t.dataset.kind;if(innerWidth<=900)setM('prev');requestAnimationFrame(()=>{const el=k==='page'?$('#sheet .cv'):$(`#sheet [data-el="${k}"]`);
    if(!el){toast(`${KIND[k].n} syns inte i det här CV:t`,k==='photo'?'Lägg till ett foto under Innehåll':k==='sig'?'Lägg till en namnteckning under Innehåll':'');return}
-   el.scrollIntoView({block:'center',behavior:'smooth'});const r=el.getBoundingClientRect();openPop(k,Math.min(r.right,innerWidth-340),r.top+Math.min(r.height,40)/2)});return}
+   el.scrollIntoView({block:'center',behavior:'smooth'});const r=el.getBoundingClientRect();openPop(keyFor(el,cur()),Math.min(r.right,innerWidth-340),r.top+Math.min(r.height,40)/2)});return}
  if(t.id==='resetCust'){const old=JSON.parse(JSON.stringify(v.st||{}));v.st={};save();closePop();renderEditor();toast('All anpassning återställd','','Ångra',()=>{v.st=old;save();renderEditor()});return}
  if(t.dataset.tab){UI.tab=t.dataset.tab;saveUI();renderEditor();return}
  if(t.closest('#editLang')){UI.edit=t.dataset.l;saveUI();renderEditor();return}
@@ -899,7 +912,7 @@ const EN={'Innehåll':'Content','Utseende':'Design','Du skriver på':'You are wr
 'PDF fungerar på den vanliga sidan':'PDF works on the normal site','Allt raderat':'Everything deleted','Exemplet är tillbaka':'The example is back','Importerat':'Imported','Kunde inte importera':'Could not import','Det här är ingen CV-fil':'This is not a CV file','Ny version finns':'New version available','Ladda om':'Reload','Du har senaste versionen':'You have the latest version',
 'Kunde inte söka efter uppdateringar':'Could not check for updates','Kontrollera anslutningen':'Check your connection','Kunde inte ladda inloggningen':'Could not load sign-in','Utloggad':'Signed out','Dina dokument finns kvar i den här webbläsaren':'Your documents stay in this browser','Hämtat från ditt konto':'Loaded from your account','Sparat på ditt konto':'Saved to your account',
 'Synkningen misslyckades':'Sync failed','Inloggad':'Signed in','Dina CV:n sparas nu på ditt konto':'Your CVs are now saved to your account','Inloggningen misslyckades':'Sign-in failed','Lägg till ett foto under Innehåll':'Add a photo under Content','Lägg till en namnteckning under Innehåll':'Add a signature under Content',
-'Använd samma text på båda språken':'Use the same text in both languages','Inget att ångra':'Nothing to undo','Inget att göra om':'Nothing to redo','Ångrat':'Undone','Gjort om':'Redone','Gör om':'Redo','Dokument':'Document','Spara som PDF':'Save as PDF','Nytt dokument':'New document'};
+'i sidospalten':'in the side column','i huvudspalten':'in the main column','Använd samma text på båda språken':'Use the same text in both languages','Inget att ångra':'Nothing to undo','Inget att göra om':'Nothing to redo','Ångrat':'Undone','Gjort om':'Redone','Gör om':'Redo','Dokument':'Document','Spara som PDF':'Save as PDF','Nytt dokument':'New document'};
 const EN_RX=[[/^Återställ all anpassning \((\d+)\)$/,(m)=>`Reset all customisation (${m[1]})`],[/^Återställ (.+)$/,m=>'Reset '+(EN[m[1][0].toUpperCase()+m[1].slice(1)]||m[1]).toLowerCase()],
  [/^Rubrik för (.+)$/,m=>'Heading for '+(EN[m[1]]||m[1])],[/^Version (.+)$/,m=>'Version '+m[1]],[/^Appfärg (.+)$/,m=>'App colour '+m[1]],[/^Senast synkat (.+)$/,m=>'Last synced '+(m[1]==='aldrig'?'never':m[1])],
  [/^(.+) återställt$/,m=>(EN[m[1]]||m[1])+' reset'],[/^(.+) syns inte i det här CV:t$/,m=>(EN[m[1]]||m[1])+' is not in this CV'],[/^sida (\d+) ↓$/,m=>`page ${m[1]} ↓`],[/^Öppna (.+) och tryck PDF där$/,m=>`Open ${m[1]} and press PDF there`]];
