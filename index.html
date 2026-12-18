@@ -293,7 +293,7 @@ main.ws{display:grid;grid-template-columns:minmax(380px,500px) 1fr;height:calc(1
 <input type="file" id="importIn" accept=".json,application/json" hidden>
 
 <script>
-const APP_VERSION='1.2.3',APP_DATE='2026-12-18 20:07:05';
+const APP_VERSION='1.2.4',APP_DATE='2026-12-18 20:36:03';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -598,9 +598,12 @@ function panelClick(e){const t=e.target.closest('button');if(!t)return;
  if(t.id==='resetBtn'){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Tryck igen för att radera allt';return}const old=D;D=exampleData();save();closePanel();renderEditor();toast('Allt raderat','Exemplet är tillbaka','Ångra',()=>{D=old;save();renderEditor()});return}
  if(t.id==='inBtn'){signIn();return}if(t.id==='outBtn'){signOut();return}if(t.id==='syncBtn'){syncNow();return}
 }
-$('#importIn').onchange=async()=>{const f=$('#importIn').files[0];$('#importIn').value='';if(!f)return;
- try{const j=JSON.parse(await f.text());if(!j.profile||!j.variants)throw new Error('Det här är ingen CV-fil');const old=D;D=j;D.updatedAt=Date.now();ensureActive();save();closePanel();renderEditor();
-  toast('Importerat',esc([j.profile.first,j.profile.last].filter(Boolean).join(' ')),'Ångra',()=>{D=old;save();renderEditor()})}catch(e){toast('Kunde inte importera',esc(e.message))}};
+$('#importIn').onchange=()=>{const f=$('#importIn').files[0];$('#importIn').value='';if(f)importFile(f)};
+addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files'))e.preventDefault()});
+addEventListener('drop',e=>{const f=[...e.dataTransfer.files].find(x=>/\.json$/i.test(x.name));if(!f)return;e.preventDefault();importFile(f)});
+async function importFile(f){
+ try{const j=JSON.parse(await f.text());if(!j.profile||!j.variants)throw new Error('Det här är ingen CV-fil');const old=D;D=upgrade(j);D.updatedAt=Date.now();ensureActive();save();closePanel();renderEditor();
+  toast('Importerat',esc([j.profile.first,j.profile.last].filter(Boolean).join(' ')),'Ångra',()=>{D=old;save();renderEditor()})}catch(e){toast('Kunde inte importera',esc(e.message))}}
 
 /* ---------- settings: theme, app colour, backup, account, version ---------- */
 function applyS(){const dark=S.skin==='dark'||(S.skin==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.body.dataset.skin=dark?'dark':'light';
@@ -633,7 +636,7 @@ function schedulePush(){if(!SBU)return;clearTimeout(pushT);pushT=setTimeout(()=>
 async function syncNow(quiet){if(!SBU||syncing)return;syncing=true;renderAcct();
  try{const st=SB.storage.from(SB_BUCKET);let remote=null;const {data,error}=await st.download(path());if(!error&&data)remote=JSON.parse(await data.text());
   const lu=D.updatedAt||0,ru=remote?.updatedAt||0,base=SYNC.at||0;
-  if(remote&&ru>lu){if(lu>base){try{localStorage.setItem('cved.conflict',JSON.stringify(D))}catch(e){}}D=remote;ensureActive();save(false);try{localStorage.setItem('cved.data',JSON.stringify(D))}catch(e){}renderEditor();if(!quiet)toast('Hämtat från ditt konto','')}
+  if(remote&&ru>lu){if(lu>base){try{localStorage.setItem('cved.conflict',JSON.stringify(D))}catch(e){}}D=upgrade(remote);ensureActive();save(false);try{localStorage.setItem('cved.data',JSON.stringify(D))}catch(e){}renderEditor();if(!quiet)toast('Hämtat från ditt konto','')}
   else if(D.example&&!remote){/* nothing of yours yet: don't upload the example */}
   else if(!remote||lu>ru){const {error:e2}=await st.upload(path(),new Blob([JSON.stringify(D)],{type:'application/json'}),{upsert:true,contentType:'application/json'});if(e2)throw e2;if(!quiet)toast('Sparat på ditt konto','')}
   SYNC.at=Math.max(lu,ru);SYNC.last=Date.now();saveSync()}
