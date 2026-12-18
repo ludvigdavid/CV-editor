@@ -1,0 +1,15 @@
+# CV Editor
+
+A CV and cover letter editor that runs in the browser. Fill in your details once, then arrange them as many CV versions as you like.
+
+- **Fields first, layout after:** personal details, profile, experience, education, skills, languages, certifications, projects, interests, references.
+- **Swedish and English:** text fields hold one text per language; each CV version chooses its language for headings and dates.
+- **CV versions:** one set of details, many versions (for example controller in Swedish, FP&A in English), each with its own template, colour, font, size, spacing, section order and placement, and its own choice of which jobs and skills to show.
+- **Templates:** Modern (coloured sidebar), Classic and Minimal.
+- **Cover letters** that share your contact details and the look of a CV version.
+- **PDF:** the PDF button opens print; choose "Save as PDF". A4, without browser headers.
+- **Settings:** light/dark theme, app colour, backup export/import, Google sign-in with sync, version and update check.
+
+Everything is saved in the browser automatically. Signed in, it also syncs to your account (Supabase, a private folder per user).
+
+Credits: fonts from Google Fonts (Inter, Work Sans, Source Serif 4, Literata), sign-in via supabase-js.

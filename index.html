@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CV Editor</title>
+<meta name="theme-color" content="#16171c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Literata:opsz,wght@7..72,400;7..72,600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--acc:#d6334a;--ui:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{--bg:#fff;--ink:#1b1b1f;--muted:#6b6b76;--line:#e6e4ea;--card:#f5f4f7;--desk:#eceaf0}
+body[data-skin=dark]{--bg:#16171c;--ink:#e7e5ec;--muted:#9a98a6;--line:#2c2d35;--card:#202128;--desk:#0f1014}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--ui);-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 14px;min-height:40px}
+button:hover{border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.pri:hover{background:color-mix(in srgb,var(--acc) 85%,#000)}
+button.ghost{background:none;border-color:transparent}
+button.icon{width:40px;height:40px;padding:0;display:grid;place-items:center;flex:none}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:15px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:70px;line-height:1.45}
+input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(--acc) 40%,transparent);border-color:var(--acc)}
+label.f{display:grid;gap:4px;font-size:12.5px;color:var(--muted);font-weight:500}
+label.f>span{display:flex;justify-content:space-between;gap:6px}
+.muted{color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>button{flex:1 1 auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:2fr 1fr 1.4fr;gap:10px}
+@media(max-width:520px){.grid2,.grid3{grid-template-columns:1fr}}
+
+/* top bar */
+header.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.logo{font:400 19px/1 Literata,Georgia,serif;letter-spacing:.32em;white-space:nowrap;display:flex;align-items:center;gap:.45em;margin-right:6px}
+.logo .d{font-size:.6em;letter-spacing:0}.logo .d.l{color:#5b8def}.logo .d.r{color:var(--acc)}
+.logo b{font-weight:400;background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 62%,#fff),var(--acc) 60%,color-mix(in srgb,var(--acc) 80%,#000));-webkit-background-clip:text;background-clip:text;color:transparent}
+.docpick{display:flex;gap:8px;align-items:center;flex:1;min-width:0}
+.docpick select{max-width:340px;font-weight:600}
+.topacts{display:flex;gap:8px;align-items:center}
+#acctBtn{border-radius:50%;overflow:hidden}
+#acctBtn img{width:100%;height:100%;object-fit:cover}
+@media(max-width:760px){.logo{display:none}header.top{padding:8px 10px}.docpick select{max-width:none}#printBtn .lbl{display:none}}
+
+/* workspace */
+main.ws{display:grid;grid-template-columns:minmax(380px,500px) 1fr;height:calc(100vh - 61px);height:calc(100dvh - 61px)}
+.side{border-right:1px solid var(--line);overflow:auto;padding:14px 16px 80px}
+.stage{background:var(--desk);overflow:auto;padding:28px;position:relative}
+.tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px}
+.tabs button{flex:1;border:0;background:none;min-height:36px;border-radius:9px;font-weight:600;color:var(--muted)}
+.tabs button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.mtabs{display:none}
+@media(max-width:900px){
+ main.ws{display:block;height:auto}
+ .side{border:0;padding:12px 12px 90px}
+ .stage{padding:14px 10px 90px;min-height:calc(100dvh - 120px)}
+ main.ws[data-m=edit] .stage,main.ws[data-m=prev] .side{display:none}
+ .mtabs{display:flex;position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:40;margin:0;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+}
+
+/* editor cards */
+.card{border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:12px;overflow:hidden}
+.card>summary{list-style:none;cursor:pointer;padding:12px 14px;font-weight:600;display:flex;align-items:center;gap:10px}
+.card>summary::-webkit-details-marker{display:none}
+.card>summary .cnt{margin-left:auto;font-weight:500;color:var(--muted);font-size:13px}
+.card>summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin-left:6px;transition:transform .2s}
+.card[open]>summary::after{transform:rotate(-135deg)}
+.card .body{padding:2px 14px 14px;display:grid;gap:10px}
+.entry{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px;display:grid;gap:10px}
+.entry.off{opacity:.55}
+.ehead{display:flex;align-items:center;gap:6px}
+.ehead b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.ehead button{min-height:32px;height:32px;width:32px;padding:0;flex:none;display:grid;place-items:center}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+.chk input{width:18px;height:18px;accent-color:var(--acc);flex:none}
+.add{border-style:dashed;background:none;color:var(--muted);font-weight:600}
+.bi{font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);border-radius:5px;padding:0 4px;line-height:15px}
+.langbar{display:flex;align-items:center;gap:6px 10px;margin:0 0 12px;font-size:13px;color:var(--muted);flex-wrap:wrap}.langbar .muted{flex-basis:100%}
+.seg{display:inline-flex;justify-self:start;width:max-content;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
+.seg button{border:0;border-radius:0;min-height:32px;padding:4px 12px;background:var(--bg);font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--acc);color:#fff}
+.photo{display:flex;gap:12px;align-items:center}
+.photo .ph{width:64px;height:64px;border-radius:50%;background:var(--bg) center/cover;border:1px solid var(--line);flex:none;display:grid;place-items:center;color:var(--muted);font-size:11px}
+.photo .row{flex:1}
+.hint{font-size:12px;color:var(--muted);margin:-4px 0 0}
+
+/* design tab */
+.tpls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tpl{padding:8px;border-radius:12px;display:grid;gap:6px;justify-items:center;font-size:12.5px;font-weight:600;min-height:0}
+.tpl.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.tpl i{display:block;width:100%;aspect-ratio:.72;border-radius:6px;background:var(--bg);border:1px solid var(--line);position:relative;overflow:hidden}
+.tpl i::before,.tpl i::after{content:'';position:absolute}
+.tpl[data-t=modern] i::before{left:0;top:0;bottom:0;width:34%;background:var(--acc);opacity:.85}
+.tpl[data-t=modern] i::after{left:42%;right:10%;top:12%;height:3px;background:var(--muted);box-shadow:0 8px 0 var(--line),0 14px 0 var(--line),0 26px 0 var(--muted),0 34px 0 var(--line),0 40px 0 var(--line)}
+.tpl[data-t=classic] i::before{left:10%;right:10%;top:10%;height:5px;background:var(--acc)}
+.tpl[data-t=classic] i::after{left:10%;right:10%;top:24%;height:3px;background:var(--line);box-shadow:0 8px 0 var(--line),0 16px 0 var(--muted),0 24px 0 var(--line),0 32px 0 var(--line),0 40px 0 var(--muted)}
+.tpl[data-t=minimal] i::before{left:30%;right:30%;top:10%;height:5px;background:var(--ink);opacity:.7}
+.tpl[data-t=minimal] i::after{left:14%;right:14%;top:24%;height:2px;background:var(--line);box-shadow:0 8px 0 var(--line),0 16px 0 var(--acc),0 24px 0 var(--line),0 32px 0 var(--line),0 40px 0 var(--acc)}
+.sw{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sw button{width:30px;height:30px;min-height:0;padding:0;border-radius:50%;flex:none;border:2px solid var(--bg);box-shadow:0 0 0 1px var(--line)}
+.sw button.on{box-shadow:0 0 0 2px var(--ink)}
+.sw input[type=color]{width:34px;height:34px;padding:0;border-radius:50%;border:1px solid var(--line);overflow:hidden;background:none}
+.lay{display:grid;gap:6px}
+.lrow{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 6px 6px 10px}
+.lrow.off{opacity:.5}
+.lrow b{flex:1;font-weight:500;font-size:14px;min-width:0}
+.lrow button{min-height:30px;height:30px;padding:0 8px;flex:none;font-size:12px}
+.lrow button.ic{width:30px;padding:0;display:grid;place-items:center}
+.lrow .col{font-weight:600}
+.rng{display:flex;align-items:center;gap:10px}
+.rng input{flex:1;padding:0;accent-color:var(--acc)}
+.rng output{font-size:13px;color:var(--muted);min-width:44px;text-align:right}
+
+/* paper */
+.paperwrap{margin:0 auto;transform-origin:top left}
+.sheet{width:210mm;min-height:297mm;background:#fff;color:#1d1d22;box-shadow:0 8px 40px rgba(0,0,0,.18);position:relative;
+ background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(297mm - 1px),rgba(214,51,74,.35) calc(297mm - 1px),rgba(214,51,74,.35) 297mm)}
+.pgnote{position:absolute;right:8px;font:10px var(--ui);color:rgba(214,51,74,.7)}
+
+/* ===== CV typography (shared by all templates) ===== */
+.cv{--c:#d6334a;--fs:10.5pt;--gap:1;font-family:var(--cvf,Inter),system-ui,sans-serif;font-size:var(--fs);line-height:1.42;color:#24242a;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cv h1{margin:0;font-size:2.35em;line-height:1.1;font-weight:600;letter-spacing:-.01em}
+.cv .sub{font-size:1.15em;color:var(--c);font-weight:500;margin-top:.25em}
+.cv h2{font-size:.86em;letter-spacing:.14em;text-transform:uppercase;font-weight:700;margin:calc(1.5em*var(--gap)) 0 calc(.6em*var(--gap));color:var(--c);display:flex;align-items:center;gap:.6em}
+.cv h2::after{content:'';flex:1;height:1px;background:color-mix(in srgb,var(--c) 30%,transparent)}
+.cv .it{margin:0 0 calc(.85em*var(--gap));break-inside:avoid}
+.cv .ih{display:flex;justify-content:space-between;gap:1em;align-items:baseline}
+.cv .ih b{font-weight:600}
+.cv .dt{white-space:nowrap;color:#6a6a74;font-size:.88em;font-variant-numeric:tabular-nums}
+.cv .org{color:#55555f}
+.cv ul{margin:.3em 0 0;padding-left:1.15em}
+.cv li{margin:.12em 0}
+.cv p{margin:.25em 0 0}
+.cv .txt{white-space:pre-line}
+.cv .sk{display:flex;justify-content:space-between;gap:.8em;margin:.18em 0;break-inside:avoid}
+.cv .dots{display:inline-flex;gap:3px;flex:none;align-items:center}
+.cv .dots i{width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--c) 22%,#fff)}
+.cv .dots i.on{background:var(--c)}
+.cv .tags{display:flex;flex-wrap:wrap;gap:.35em}
+.cv .tags span{border:1px solid color-mix(in srgb,var(--c) 35%,transparent);border-radius:99px;padding:.05em .6em;font-size:.9em}
+.cv .ct{display:grid;gap:.25em;font-size:.95em}
+.cv .ct div{overflow-wrap:anywhere}
+.cv .ct b{font-weight:600;display:block;font-size:.8em;text-transform:uppercase;letter-spacing:.08em;opacity:.7}
+.cv .pic{width:34mm;height:34mm;object-fit:cover;flex:none}
+.cv .pic.round{border-radius:50%}.cv .pic.square{border-radius:3mm}
+.cv a{color:inherit;text-decoration:none}
+
+/* modern: coloured sidebar */
+.cv.modern{display:grid;grid-template-columns:68mm 1fr;min-height:297mm}
+.cv.modern .sb{background:var(--c);color:#fff;padding:14mm 8mm 12mm 9mm}
+.cv.modern .sb h2{color:#fff}.cv.modern .sb h2::after{background:rgba(255,255,255,.35)}
+.cv.modern .sb .dt,.cv.modern .sb .org{color:rgba(255,255,255,.82)}
+.cv.modern .sb .dots i{background:rgba(255,255,255,.3)}.cv.modern .sb .dots i.on{background:#fff}
+.cv.modern .sb .tags span{border-color:rgba(255,255,255,.45)}
+.cv.modern .sb .pic{display:block;margin:0 auto 7mm;border:3px solid rgba(255,255,255,.6)}
+.cv.modern .mn{padding:14mm 13mm 12mm 11mm}
+.cv.modern .mn .head{margin-bottom:2mm}
+.cv.modern .sb .head h1{font-size:1.9em}
+/* classic: one column, header with photo */
+.cv.classic{padding:15mm 17mm}
+.cv.classic .head{display:flex;gap:7mm;align-items:center;padding-bottom:5mm;border-bottom:2.5pt solid var(--c);margin-bottom:1mm}
+.cv.classic .head .hx{flex:1;min-width:0}
+.cv.classic .cl{display:flex;flex-wrap:wrap;gap:.2em 1.2em;margin-top:.7em;font-size:.92em;color:#55555f}
+.cv.classic .two{display:grid;grid-template-columns:1fr 1fr;gap:0 9mm}
+/* minimal: centred, quiet */
+.cv.minimal{padding:17mm 20mm}
+.cv.minimal .head{text-align:center;margin-bottom:2mm}
+.cv.minimal .head .pic{display:block;margin:0 auto 5mm}
+.cv.minimal h1{font-weight:400;letter-spacing:.06em;font-size:2.2em}
+.cv.minimal .cl{display:flex;justify-content:center;flex-wrap:wrap;gap:.2em 1.1em;margin-top:.7em;font-size:.9em;color:#55555f}
+.cv.minimal h2{justify-content:center;color:#24242a}.cv.minimal h2::after{display:none}
+.cv.minimal h2::before{content:'';width:18px;height:2px;background:var(--c)}
+.cv.minimal .two{display:grid;grid-template-columns:1fr 1fr;gap:0 10mm}
+/* letter */
+.cv.letter{padding:18mm 20mm;min-height:297mm}
+.cv.letter .lh{display:flex;justify-content:space-between;gap:10mm;align-items:flex-start;border-bottom:2pt solid var(--c);padding-bottom:5mm}
+.cv.letter .lh h1{font-size:1.9em}
+.cv.letter .lh .cl{text-align:right;font-size:.9em;color:#55555f;display:grid;gap:.15em}
+.cv.letter .to{margin:10mm 0 8mm;display:flex;justify-content:space-between;gap:10mm}
+.cv.letter .to .dt{font-size:.95em}
+.cv.letter .subj{font-weight:600;font-size:1.12em;margin:0 0 5mm}
+.cv.letter .bd{white-space:pre-line;line-height:1.55}
+.cv.letter .sig{margin-top:9mm}
+.cv.letter .sig b{display:block;margin-top:1.2em;font-size:1.1em}
+
+/* panel, toasts, undo */
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:60}
+#panel{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--bg);z-index:61;box-shadow:-10px 0 40px rgba(0,0,0,.25);display:flex;flex-direction:column}
+#panel .ph{display:flex;align-items:center;gap:10px;padding:14px 16px;padding-top:max(14px,env(safe-area-inset-top));border-bottom:1px solid var(--line)}
+#panel .ph h2{margin:0;font:600 20px Literata,serif;flex:1}
+#panel .pb{overflow:auto;padding:14px 16px 40px;display:grid;gap:12px;align-content:start}
+#panel h3{margin:10px 0 0;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff;color:#1f1f1f;font-weight:600}
+.who{display:flex;gap:12px;align-items:center}.who img,.who .av{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--card);display:grid;place-items:center;font-weight:600}
+.ver{font-size:13px;color:var(--muted)}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:max(84px,calc(env(safe-area-inset-bottom) + 84px));z-index:80;display:grid;gap:8px;width:min(92vw,440px)}
+@media(min-width:901px){#toasts{bottom:24px}}
+.toast{background:#1f2027;color:#f2f1f5;border-radius:14px;padding:11px 12px 11px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3);display:flex;gap:12px;align-items:center;animation:tin .25s ease}
+.toast span{flex:1;min-width:0}.toast b{display:block}.toast small{color:#b9b7c3}
+.toast button{flex:none;background:var(--acc);border:0;color:#fff;font-weight:600;min-height:34px}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}}
+.empty{color:var(--muted);text-align:center;padding:20px}
+
+/* printing: only the paper */
+@page{size:A4;margin:0}
+@media print{
+ body{background:#fff}
+ header.top,.side,.mtabs,#toasts,#panel,#scrim{display:none!important}
+ main.ws{display:block!important;height:auto!important}
+ .stage{padding:0!important;background:#fff!important;overflow:visible!important;display:block!important}
+ .paperwrap{transform:none!important;width:auto!important;height:auto!important}
+ .sheet{box-shadow:none!important;background-image:none!important}
+ .pgnote{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="logo" aria-label="CV Editor"><span class="d l">◆</span><span>CV <b>EDITOR</b></span><span class="d r">◆</span></div>
+ <div class="docpick"><select id="docSel" aria-label="Document"></select><button class="icon" id="newBtn" title="New document" aria-label="New document"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+ <div class="topacts">
+  <button class="pri" id="printBtn" title="Save as PDF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg> <span class="lbl">PDF</span></button>
+  <button class="icon" id="acctBtn" title="Account" aria-label="Account"></button>
+  <button class="icon" id="setBtn" title="Settings" aria-label="Settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+ </div>
+</header>
+<main class="ws" id="ws" data-m="edit">
+ <aside class="side" id="side"></aside>
+ <section class="stage" id="stage"><div class="paperwrap" id="pw"><div class="sheet" id="sheet"></div></div></section>
+ <div class="tabs mtabs" id="mtabs"><button data-m="edit" class="on">Redigera</button><button data-m="prev">Förhandsvisning</button></div>
+</main>
+<div id="toasts"></div>
+<input type="file" id="photoIn" accept="image/*" hidden>
+<input type="file" id="importIn" accept=".json,application/json" hidden>
+
+<script>
+const APP_VERSION='1.0.0',APP_DATE='2026-12-18 19:31:11';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+
+/* ---------- words in both languages ---------- */
+const W={
+ sv:{profile:'Profil',experience:'Arbetslivserfarenhet',education:'Utbildning',skills:'Kompetenser',languages:'Språk',certs:'Certifieringar',projects:'Projekt',interests:'Intressen',references:'Referenser',contact:'Kontakt',born:'Född',license:'Körkort',present:'nu',phone:'Telefon',email:'E-post',address:'Adress',web:'Webb',linkedin:'LinkedIn',
+  months:['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'],closing:'Med vänliga hälsningar',refDefault:'Lämnas på begäran'},
+ en:{profile:'Profile',experience:'Experience',education:'Education',skills:'Skills',languages:'Languages',certs:'Certifications',projects:'Projects',interests:'Interests',references:'References',contact:'Contact',born:'Born',license:"Driver's licence",present:'Present',phone:'Phone',email:'Email',address:'Address',web:'Website',linkedin:'LinkedIn',
+  months:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],closing:'Kind regards',refDefault:'Available on request'}};
+const SECTIONS=['profile','contact','experience','education','skills','languages','certs','projects','interests','references'];
+
+/* ---------- data: a made-up example, so the public site holds nobody's real details ---------- */
+function exampleData(){
+ const v1=uid(),v2=uid();
+ return {v:1,updatedAt:0,example:true,
+  profile:{first:'Alva',last:'Lindqvist',title:{sv:'Controller',en:'Controller'},birth:'1996-03-14',address:'Exempelgatan 12',postal:'411 01',city:'Göteborg',country:'',phone:'070-123 45 67',email:'alva.lindqvist@example.com',linkedin:'linkedin.com/in/exempel',website:'',license:{sv:'B',en:'B'},photo:''},
+  summary:{sv:'Analytisk ekonom med erfarenhet av redovisning, kostnadsuppföljning och prissättning. Trivs i gränslandet mellan siffror och verksamhet och bygger gärna verktyg som gör uppföljningen enklare.',en:'Analytical economist with experience in accounting, cost control and pricing. Enjoys working where numbers meet the business, and likes building tools that make reporting easier.'},
+  sections:{
+   experience:[{id:uid(),role:{sv:'Ekonomiassistent',en:'Finance Assistant'},org:'Exempelbolaget AB',place:'Göteborg',start:'2023-09',end:'',current:true,desc:{sv:'Ansvar för leverantörsfakturaflödet\nMånadsvis kostnadsuppföljning mot budget\nPrisanalyser tillsammans med säljteamet',en:'Responsible for the supplier invoice flow\nMonthly cost follow-up against budget\nPricing analyses together with the sales team'}},
+    {id:uid(),role:{sv:'Redovisningsassistent (deltid)',en:'Accounting Assistant (part-time)'},org:'Demo Handel AB',place:'Göteborg',start:'2021-06',end:'2023-08',current:false,desc:{sv:'Löpande bokföring och avstämningar',en:'Day-to-day bookkeeping and reconciliations'}}],
+   education:[{id:uid(),degree:{sv:'Ekonomie kandidatexamen',en:'BSc in Business and Economics'},school:'Exempeluniversitetet',place:'Göteborg',start:'2018-08',end:'2021-06',current:false,desc:{sv:'Inriktning finansiell ekonomi',en:'Major in financial economics'}}],
+   skills:[{id:uid(),name:{sv:'Excel (avancerad)',en:'Excel (advanced)'},level:5},{id:uid(),name:{sv:'Fortnox',en:'Fortnox'},level:4},{id:uid(),name:{sv:'Power BI',en:'Power BI'},level:3},{id:uid(),name:{sv:'SAP',en:'SAP'},level:2}],
+   languages:[{id:uid(),name:{sv:'Svenska',en:'Swedish'},level:{sv:'Modersmål',en:'Native'}},{id:uid(),name:{sv:'Engelska',en:'English'},level:{sv:'Flytande',en:'Fluent'}}],
+   certs:[{id:uid(),name:{sv:'Microsoft PL-300 (pågående)',en:'Microsoft PL-300 (in progress)'},issuer:'Microsoft',date:''}],
+   projects:[{id:uid(),name:{sv:'Budgetverktyg i Excel',en:'Budget tool in Excel'},link:'',start:'2024-01',end:'',current:false,desc:{sv:'Byggde en mall för avdelningarnas budgetar',en:'Built a template for department budgets'}}],
+  },
+  interests:{sv:'Läsning, träning, programmering av egna appar',en:'Reading, training, building my own apps'},
+  references:{sv:'',en:''},
+  variants:[mkVariant(v1,'Controller · svenska','sv','modern'),mkVariant(v2,'Controller · English','en','classic')],
+  letters:[],
+  active:{kind:'cv',id:v1}};
+}
+function mkVariant(id,name,lang,template){return{id:id||uid(),name,lang,template:template||'modern',accent:'#d6334a',font:'Inter',size:10.5,spacing:1,photo:true,photoShape:'round',dates:'month',showBirth:true,
+ layout:[{key:'contact',col:'side',show:true},{key:'profile',col:'main',show:true},{key:'experience',col:'main',show:true},{key:'education',col:'main',show:true},{key:'skills',col:'side',show:true},{key:'languages',col:'side',show:true},{key:'certs',col:'side',show:true},{key:'projects',col:'main',show:true},{key:'interests',col:'side',show:true},{key:'references',col:'main',show:false}],
+ hide:{},summary:null}}
+function mkLetter(variantId,lang){return{id:uid(),name:lang==='en'?'Cover letter':'Personligt brev',variantId,lang,company:'',recipient:'',address:'',date:new Date().toISOString().slice(0,10),subject:'',body:'',closing:''}}
+
+let D;try{D=JSON.parse(localStorage.getItem('cved.data')||'null')}catch(e){D=null}
+if(!D||!D.variants)D=exampleData();
+const UI=Object.assign({edit:'sv',tab:'content',open:{personal:true}},(()=>{try{return JSON.parse(localStorage.getItem('cved.ui')||'{}')}catch(e){return{}}})());
+const S=Object.assign({skin:'auto',acc:'#d6334a'},(()=>{try{return JSON.parse(localStorage.getItem('cved.settings')||'{}')}catch(e){return{}}})());
+let saveT=0;
+function save(touch=true){if(touch){D.updatedAt=Date.now();delete D.example}clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('cved.data',JSON.stringify(D))}catch(e){toast('Kunde inte spara','Lagringen är full: ta bort ett foto eller exportera en backup')}if(touch)schedulePush()},250)}
+const saveUI=()=>{try{localStorage.setItem('cved.ui',JSON.stringify(UI))}catch(e){}};
+const saveS=()=>{try{localStorage.setItem('cved.settings',JSON.stringify(S))}catch(e){}};
+
+/* ---------- helpers ---------- */
+const cur=()=>D.active.kind==='letter'?D.letters.find(l=>l.id===D.active.id):D.variants.find(v=>v.id===D.active.id);
+function ensureActive(){if(!cur()){D.active={kind:'cv',id:D.variants[0]?.id};if(!cur()){D.variants.push(mkVariant(null,'CV','sv'));D.active={kind:'cv',id:D.variants[0].id}}}}
+const tx=(o,l)=>o==null?'':typeof o==='string'?o:(o[l]||o[l==='sv'?'en':'sv']||'');
+function fmtDate(ym,l,mode){if(!ym)return'';const[y,m]=ym.split('-');if(mode==='year'||!m)return y;if(mode==='num')return`${y}-${m}`;return`${W[l].months[+m-1]} ${y}`}
+function span(e,l,mode){const a=fmtDate(e.start,l,mode),b=e.current?W[l].present:fmtDate(e.end,l,mode);return a&&b?`${a} – ${b}`:(a||b)}
+function bullets(t){const lines=String(t||'').split('\n').map(s=>s.replace(/^\s*[-•*]\s*/,'').trim()).filter(Boolean);if(!lines.length)return'';if(lines.length===1)return`<p>${esc(lines[0])}</p>`;return`<ul>${lines.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`}
+function birth(b,l){if(!b)return'';const[y,m,d]=b.split('-');return l==='en'?`${+d} ${W.en.months[+m-1]} ${y}`:`${+d} ${W.sv.months[+m-1]} ${y}`}
+
+/* ---------- rendering the paper ---------- */
+function sectionHTML(key,v,l,where){
+ const P=D.profile,Sx=D.sections,h=t=>`<h2>${esc(t)}</h2>`,on=arr=>(arr||[]).filter(e=>!v.hide[e.id]);
+ if(key==='profile'){const t=v.summary?tx(v.summary,l):tx(D.summary,l);return t?h(W[l].profile)+`<div class="txt">${esc(t)}</div>`:''}
+ if(key==='contact'){const rows=[[W[l].phone,P.phone],[W[l].email,P.email],[W[l].address,[P.address,[P.postal,P.city].filter(Boolean).join(' '),P.country].filter(Boolean).join(', ')],[W[l].linkedin,P.linkedin],[W[l].web,P.website],[W[l].born,v.showBirth?birth(P.birth,l):''],[W[l].license,tx(P.license,l)]].filter(r=>r[1]);
+  if(!rows.length)return'';return h(W[l].contact)+`<div class="ct">${rows.map(([k,x])=>`<div><b>${esc(k)}</b>${esc(x)}</div>`).join('')}</div>`}
+ if(key==='experience'||key==='education'||key==='projects'){const list=on(Sx[key]);if(!list.length)return'';
+  return h(W[l][key])+list.map(e=>{const title=tx(key==='education'?e.degree:key==='projects'?e.name:e.role,l),org=key==='education'?e.school:key==='projects'?e.link:e.org,dt=span(e,l,v.dates);
+   return`<div class="it"><div class="ih"><b>${esc(title)}</b><span class="dt">${esc(dt)}</span></div>${org||e.place?`<div class="org">${esc([org,e.place].filter(Boolean).join(', '))}</div>`:''}${bullets(tx(e.desc,l))}</div>`}).join('')}
+ if(key==='skills'){const list=on(Sx.skills);if(!list.length)return'';
+  return h(W[l].skills)+list.map(s=>`<div class="sk"><span>${esc(tx(s.name,l))}</span>${s.level?`<span class="dots">${[1,2,3,4,5].map(i=>`<i class="${i<=s.level?'on':''}"></i>`).join('')}</span>`:''}</div>`).join('')}
+ if(key==='languages'){const list=on(Sx.languages);if(!list.length)return'';return h(W[l].languages)+list.map(s=>`<div class="sk"><span>${esc(tx(s.name,l))}</span><span class="dt">${esc(tx(s.level,l))}</span></div>`).join('')}
+ if(key==='certs'){const list=on(Sx.certs);if(!list.length)return'';return h(W[l].certs)+list.map(c=>`<div class="it"><div class="ih"><b>${esc(tx(c.name,l))}</b><span class="dt">${esc(fmtDate(c.date,l,v.dates))}</span></div>${c.issuer?`<div class="org">${esc(c.issuer)}</div>`:''}</div>`).join('')}
+ if(key==='interests'){const t=tx(D.interests,l);return t?h(W[l].interests)+`<div class="txt">${esc(t)}</div>`:''}
+ if(key==='references'){const t=tx(D.references,l)||W[l].refDefault;return h(W[l].references)+`<div class="txt">${esc(t)}</div>`}
+ return'';
+}
+function cvStyle(v){return`--c:${v.accent};--fs:${v.size}pt;--gap:${v.spacing};--cvf:'${v.font}'`}
+function photoHTML(v){return v.photo&&D.profile.photo?`<img class="pic ${v.photoShape}" src="${D.profile.photo}" alt="">`:''}
+function renderCV(v){
+ const l=v.lang,P=D.profile,name=esc([P.first,P.last].filter(Boolean).join(' ')),title=esc(tx(P.title,l)),vis=v.layout.filter(x=>x.show);
+ const head=`<div class="head">${v.template==='classic'?photoHTML(v):''}<div class="hx">${v.template==='minimal'?photoHTML(v):''}<h1>${name}</h1>${title?`<div class="sub">${title}</div>`:''}${v.template!=='modern'?contactLine(v):''}</div></div>`;
+ if(v.template==='modern'){
+  const side=vis.filter(x=>x.col==='side').map(x=>sectionHTML(x.key,v,l)).join(''),main=vis.filter(x=>x.col!=='side').map(x=>sectionHTML(x.key,v,l)).join('');
+  return`<div class="cv modern" style="${cvStyle(v)}"><div class="sb">${photoHTML(v)}${side}</div><div class="mn">${head}${main}</div></div>`}
+ // one column: the contact details live in the header line; short sidebar-type sections sit two by two
+ const body=[];let pair=[];
+ const flush=()=>{if(pair.length===1)body.push(pair[0]);else if(pair.length)body.push(`<div class="two"><div>${pair[0]}</div><div>${pair[1]}</div></div>`);pair=[]};
+ for(const x of vis){if(x.key==='contact')continue;const html=sectionHTML(x.key,v,l);if(!html)continue;
+  if(x.col==='side'){pair.push(html);if(pair.length===2)flush()}else{flush();body.push(html)}}
+ flush();
+ return`<div class="cv ${v.template}" style="${cvStyle(v)}">${head}${body.join('')}</div>`;
+}
+function contactLine(v){const l=v.lang,P=D.profile;const c=v.layout.find(x=>x.key==='contact');if(c&&!c.show)return'';
+ const items=[P.phone,P.email,[P.city,P.country].filter(Boolean).join(', '),P.linkedin,P.website,v.showBirth&&P.birth?`${W[l].born} ${birth(P.birth,l)}`:'',tx(P.license,l)?`${W[l].license} ${tx(P.license,l)}`:''].filter(Boolean);
+ return items.length?`<div class="cl">${items.map(i=>`<span>${esc(i)}</span>`).join('')}</div>`:''}
+function renderLetter(L){
+ const v=D.variants.find(x=>x.id===L.variantId)||D.variants[0]||mkVariant(null,'','sv'),l=L.lang,P=D.profile,name=esc([P.first,P.last].filter(Boolean).join(' '));
+ const contact=[P.phone,P.email,[P.address,[P.postal,P.city].filter(Boolean).join(' ')].filter(Boolean).join(', '),P.linkedin].filter(Boolean);
+ const d=L.date?(()=>{const[y,m,dd]=L.date.split('-');return l==='en'?`${+dd} ${W.en.months[+m-1]} ${y}`:`${+dd} ${W.sv.months[+m-1]} ${y}`})():'';
+ return`<div class="cv letter" style="${cvStyle(v)}"><div class="lh"><div><h1>${name}</h1>${tx(P.title,l)?`<div class="sub">${esc(tx(P.title,l))}</div>`:''}</div><div class="cl">${contact.map(c=>`<span>${esc(c)}</span>`).join('')}</div></div>
+  <div class="to"><div>${[L.recipient,L.company,L.address].filter(Boolean).map(x=>`<div>${esc(x)}</div>`).join('')}</div><div class="dt">${esc([P.city,d].filter(Boolean).join(', '))}</div></div>
+  ${L.subject?`<div class="subj">${esc(L.subject)}</div>`:''}<div class="bd">${esc(L.body)||'<span style="color:#aaa">Skriv ditt brev i fältet till vänster…</span>'}</div>
+  <div class="sig">${esc(L.closing||W[l].closing)}<b>${name}</b></div></div>`;
+}
+function renderPaper(){const d=cur();if(!d)return;$('#sheet').innerHTML=D.active.kind==='letter'?renderLetter(d):renderCV(d);fitPaper();
+ document.title=(D.active.kind==='letter'?(d.lang==='en'?'Cover letter':'Personligt brev'):'CV')+' – '+[D.profile.first,D.profile.last].filter(Boolean).join(' ')}
+/* scale the A4 sheet to the space available and mark where pages break */
+function fitPaper(){const st=$('#stage'),pw=$('#pw'),sh=$('#sheet');if(!st.offsetWidth)return;
+ const avail=st.clientWidth-(innerWidth<=900?20:56),w=sh.offsetWidth,k=Math.min(1,avail/w);
+ pw.style.transform=`scale(${k})`;pw.style.width=w+'px';pw.style.height=sh.offsetHeight*k+'px';pw.style.marginLeft=Math.max(0,(st.clientWidth-w*k)/2-(innerWidth<=900?10:28))+'px';
+ sh.querySelectorAll('.pgnote').forEach(n=>n.remove());const pageH=sh.offsetWidth*297/210,pages=Math.ceil((sh.scrollHeight-2)/pageH);
+ for(let i=1;i<pages;i++){const n=document.createElement('div');n.className='pgnote';n.style.top=(i*pageH-14)+'px';n.textContent=`sida ${i+1} ↓`;sh.append(n)}}
+addEventListener('resize',()=>fitPaper());
+
+/* ---------- the editor ---------- */
+const ICON={up:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',down:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',del:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>',eye:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>',eyeoff:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10 10 0 0 1 12 19c-7 0-11-7-11-7a18 18 0 0 1 5.1-5.9M9.9 4.2A9 9 0 0 1 12 4c7 0 11 7 11 7a18 18 0 0 1-2.2 3.2M1 1l22 22"/></svg>'};
+/* a field: data-k is the path into D; bilingual fields store one text per language */
+function fld(label,path,o={}){const bi=o.bi,val=getP(path),v=bi?tx(val,UI.edit)&&((val||{})[UI.edit]??''):(val??'');
+ const lab=`<span>${esc(label)}${bi?` <i class="bi">${UI.edit.toUpperCase()}</i>`:''}</span>`;
+ if(o.area)return`<label class="f">${lab}<textarea data-k="${path}"${bi?' data-bi="1"':''} rows="${o.rows||3}" placeholder="${esc(o.ph||'')}">${esc(bi?(val||{})[UI.edit]||'':v)}</textarea></label>`;
+ return`<label class="f">${lab}<input data-k="${path}"${bi?' data-bi="1"':''} type="${o.type||'text'}" value="${esc(bi?(val||{})[UI.edit]||'':v)}" placeholder="${esc(o.ph||'')}"${o.type==='month'?' pattern="\\d{4}-\\d{2}"':''}></label>`}
+function getP(p){return p.split('.').reduce((o,k)=>o==null?o:(k.startsWith('#')?o.find(x=>x.id===k.slice(1)):o[k]),D)}
+function setP(p,val,bi){const ks=p.split('.'),last=ks.pop(),o=getP(ks.join('.'))||D;if(bi){if(typeof o[last]!=='object'||!o[last])o[last]={sv:'',en:''};o[last][UI.edit]=val}else o[last]=val}
+const OPEN_DEFAULT=new Set(['personal','variant','tpl','style','layout','lmeta','lto','lbody']);
+function card(id,title,inner,count){const op=UI.open[id]??OPEN_DEFAULT.has(id);return`<details class="card" data-card="${id}"${op?' open':''}><summary>${esc(title)}${count!=null?`<span class="cnt">${count}</span>`:''}</summary><div class="body">${inner}</div></details>`}
+function entryHead(kind,e,i,n,title){const v=D.active.kind==='cv'?cur():null,off=v&&v.hide[e.id];
+ return`<div class="ehead"><b>${esc(title||'Ny post')}</b>${v?`<button class="ghost" data-toggle-hide="${e.id}" title="${off?'Visa i detta CV':'Dölj i detta CV'}" aria-label="${off?'Visa':'Dölj'}">${off?ICON.eyeoff:ICON.eye}</button>`:''}<button class="ghost" data-mv="${kind}:${e.id}:-1" ${i===0?'disabled':''} aria-label="Flytta upp">${ICON.up}</button><button class="ghost" data-mv="${kind}:${e.id}:1" ${i===n-1?'disabled':''} aria-label="Flytta ned">${ICON.down}</button><button class="ghost" data-del="${kind}:${e.id}" aria-label="Ta bort">${ICON.del}</button></div>`}
+function datesHTML(base,e,curLabel){return`<div class="grid2">${fld('Från',base+'.start',{type:'month'})}${fld('Till',base+'.end',{type:'month'})}</div><label class="chk"><input type="checkbox" data-k="${base}.current" ${e.current?'checked':''}> ${curLabel}</label>`}
+function listCard(kind,title,render,addLabel){const arr=D.sections[kind]||[];const v=D.active.kind==='cv'?cur():null;
+ return card(kind,title,arr.map((e,i)=>`<div class="entry${v&&v.hide[e.id]?' off':''}" data-entry="${e.id}">${render(e,i,arr.length)}</div>`).join('')+`<button class="add" data-add="${kind}">+ ${esc(addLabel)}</button>`,arr.length)}
+function editorContent(){
+ const P=D.profile,b='profile';
+ const personal=`<div class="photo"><div class="ph" style="${P.photo?`background-image:url('${P.photo}')`:''}">${P.photo?'':'Foto'}</div><div class="row"><button id="phAdd">${P.photo?'Byt foto':'Lägg till foto'}</button>${P.photo?'<button id="phDel">Ta bort</button>':''}</div></div>
+  <div class="grid2">${fld('Förnamn',b+'.first')}${fld('Efternamn',b+'.last')}</div>${fld('Titel',b+'.title',{bi:1,ph:'t.ex. Controller'})}
+  <div class="grid2">${fld('Födelsedatum',b+'.birth',{type:'date'})}${fld('Körkort',b+'.license',{bi:1,ph:'B'})}</div>
+  ${fld('Adress',b+'.address')}<div class="grid3">${fld('Ort',b+'.city')}${fld('Postnummer',b+'.postal')}${fld('Land',b+'.country')}</div>
+  <div class="grid2">${fld('Telefon',b+'.phone',{type:'tel'})}${fld('E-post',b+'.email',{type:'email'})}</div><div class="grid2">${fld('LinkedIn',b+'.linkedin')}${fld('Webbplats',b+'.website')}</div>`;
+ const v=D.active.kind==='cv'?cur():null;
+ const summary=fld('Om dig',v&&v.summary?`variants.#${v.id}.summary`:'summary',{bi:1,area:1,rows:5,ph:'Två–tre meningar om vem du är och vad du söker'})+(v?`<label class="chk"><input type="checkbox" id="ownSum" ${v.summary?'checked':''}> Egen profiltext för just detta CV</label>`:'');
+ const exp=listCard('experience','Arbetslivserfarenhet',(e,i,n)=>{const p=`sections.experience.#${e.id}`;return entryHead('experience',e,i,n,tx(e.role,UI.edit)||e.org)+fld('Roll',p+'.role',{bi:1})+`<div class="grid2">${fld('Arbetsgivare',p+'.org')}${fld('Ort',p+'.place')}</div>`+datesHTML(p,e,'Jobbar här nu')+fld('Beskrivning (en punkt per rad)',p+'.desc',{bi:1,area:1,rows:4})},'Lägg till jobb');
+ const edu=listCard('education','Utbildning',(e,i,n)=>{const p=`sections.education.#${e.id}`;return entryHead('education',e,i,n,tx(e.degree,UI.edit)||e.school)+fld('Examen / program',p+'.degree',{bi:1})+`<div class="grid2">${fld('Skola',p+'.school')}${fld('Ort',p+'.place')}</div>`+datesHTML(p,e,'Pågående')+fld('Beskrivning',p+'.desc',{bi:1,area:1,rows:2})},'Lägg till utbildning');
+ const sk=listCard('skills','Kompetenser',(e,i,n)=>{const p=`sections.skills.#${e.id}`;return entryHead('skills',e,i,n,tx(e.name,UI.edit))+fld('Kompetens',p+'.name',{bi:1})+`<label class="f"><span>Nivå (0 = ingen skala)</span><div class="rng"><input type="range" min="0" max="5" step="1" data-k="${p}.level" data-num="1" value="${e.level||0}"><output>${e.level||0} / 5</output></div></label>`},'Lägg till kompetens');
+ const la=listCard('languages','Språk',(e,i,n)=>{const p=`sections.languages.#${e.id}`;return entryHead('languages',e,i,n,tx(e.name,UI.edit))+`<div class="grid2">${fld('Språk',p+'.name',{bi:1})}${fld('Nivå',p+'.level',{bi:1,ph:'t.ex. Flytande'})}</div>`},'Lägg till språk');
+ const ce=listCard('certs','Certifieringar',(e,i,n)=>{const p=`sections.certs.#${e.id}`;return entryHead('certs',e,i,n,tx(e.name,UI.edit))+fld('Namn',p+'.name',{bi:1})+`<div class="grid2">${fld('Utfärdare',p+'.issuer')}${fld('Datum',p+'.date',{type:'month'})}</div>`},'Lägg till certifiering');
+ const pr=listCard('projects','Projekt',(e,i,n)=>{const p=`sections.projects.#${e.id}`;return entryHead('projects',e,i,n,tx(e.name,UI.edit))+fld('Projekt',p+'.name',{bi:1})+fld('Länk',p+'.link')+datesHTML(p,e,'Pågående')+fld('Beskrivning',p+'.desc',{bi:1,area:1,rows:3})},'Lägg till projekt');
+ return `<div class="langbar"><span>Du skriver på</span><div class="seg" id="editLang"><button data-l="sv" class="${UI.edit==='sv'?'on':''}">Svenska</button><button data-l="en" class="${UI.edit==='en'?'on':''}">English</button></div><span class="muted" style="font-size:12px">Fält märkta <i class="bi">${UI.edit.toUpperCase()}</i> har en text per språk</span></div>`
+  +card('personal','Personuppgifter',personal)+card('summary','Profil',summary)+exp+edu+sk+la+ce+pr
+  +card('other','Intressen och referenser',fld('Intressen',`interests`,{bi:1,area:1,rows:2})+fld('Referenser',`references`,{bi:1,area:1,rows:2,ph:W[UI.edit].refDefault}));
+}
+const LABEL={profile:'Profil',contact:'Kontakt',experience:'Arbetslivserfarenhet',education:'Utbildning',skills:'Kompetenser',languages:'Språk',certs:'Certifieringar',projects:'Projekt',interests:'Intressen',references:'Referenser'};
+const FONTS=['Inter','Work Sans','Source Serif 4','Literata'],SWATCH=['#d6334a','#1c7ed6','#2f9e44','#9c36b5','#e8590c','#0b7285','#343a40'];
+function editorDesign(){const v=cur();const two=v.template==='modern';
+ return card('variant','Det här CV:t',`${fld('Namn på versionen',`variants.#${v.id}.name`,{ph:'t.ex. Controller · svenska'})}
+  <label class="f"><span>Språk på rubriker och datum</span><div class="seg" id="cvLang"><button data-l="sv" class="${v.lang==='sv'?'on':''}">Svenska</button><button data-l="en" class="${v.lang==='en'?'on':''}">English</button></div></label>
+  <div class="row"><button id="dupV">Kopiera till ny version</button><button id="delV">Ta bort version</button></div>`)
+ +card('tpl','Mall',`<div class="tpls">${[['modern','Modern'],['classic','Klassisk'],['minimal','Minimal']].map(([k,n])=>`<button class="tpl${v.template===k?' on':''}" data-tpl="${k}" data-t="${k}"><i></i>${n}</button>`).join('')}</div>`)
+ +card('style','Färg och typsnitt',`<label class="f"><span>Färg</span><div class="sw">${SWATCH.map(c=>`<button data-acc="${c}" class="${v.accent===c?'on':''}" style="background:${c}" aria-label="${c}"></button>`).join('')}<input type="color" id="accPick" value="${v.accent}" title="Egen färg"></div></label>
+  <label class="f"><span>Typsnitt</span><select data-k="variants.#${v.id}.font">${FONTS.map(f=>`<option${v.font===f?' selected':''}>${f}</option>`).join('')}</select></label>
+  <label class="f"><span>Textstorlek</span><div class="rng"><input type="range" min="9" max="12" step=".25" data-k="variants.#${v.id}.size" data-num="1" value="${v.size}"><output>${v.size} pt</output></div></label>
+  <label class="f"><span>Luft mellan delar</span><div class="rng"><input type="range" min=".6" max="1.6" step=".1" data-k="variants.#${v.id}.spacing" data-num="1" value="${v.spacing}"><output>${Math.round(v.spacing*100)} %</output></div></label>
+  <label class="f"><span>Datum</span><select data-k="variants.#${v.id}.dates"><option value="month"${v.dates==='month'?' selected':''}>maj 2023</option><option value="num"${v.dates==='num'?' selected':''}>2023-05</option><option value="year"${v.dates==='year'?' selected':''}>2023</option></select></label>
+  <label class="chk"><input type="checkbox" data-k="variants.#${v.id}.photo" ${v.photo?'checked':''}> Visa foto</label>
+  ${v.photo?`<label class="f"><span>Fotoform</span><select data-k="variants.#${v.id}.photoShape"><option value="round"${v.photoShape==='round'?' selected':''}>Rund</option><option value="square"${v.photoShape==='square'?' selected':''}>Rundade hörn</option></select></label>`:''}
+  <label class="chk"><input type="checkbox" data-k="variants.#${v.id}.showBirth" ${v.showBirth?'checked':''}> Visa födelsedatum</label>`)
+ +card('layout','Delar och ordning',`<p class="hint">Flytta delarna upp och ned, dölj dem, och välj ${two?'om de ska ligga i huvudspalten eller sidospalten':'om de ska ta hela bredden eller ligga två och två'}.</p><div class="lay">${v.layout.map((x,i)=>`<div class="lrow${x.show?'':' off'}"><b>${LABEL[x.key]}</b>
+   <button class="col" data-col="${i}" title="Placering">${x.col==='side'?(two?'Sida':'Halv'):(two?'Huvud':'Hel')}</button>
+   <button class="ic" data-lmv="${i}:-1" ${i===0?'disabled':''} aria-label="Upp">${ICON.up}</button><button class="ic" data-lmv="${i}:1" ${i===v.layout.length-1?'disabled':''} aria-label="Ned">${ICON.down}</button>
+   <button class="ic" data-lshow="${i}" aria-label="${x.show?'Dölj':'Visa'}">${x.show?ICON.eye:ICON.eyeoff}</button></div>`).join('')}</div>
+   <p class="hint">Enskilda jobb, utbildningar och kompetenser döljer du i just detta CV med ögat på posten under Innehåll.</p>`);
+}
+function editorLetter(){const L=cur(),b=`letters.#${L.id}`;
+ return card('lmeta','Brevet',`${fld('Namn på brevet',b+'.name')}
+  <label class="f"><span>Språk</span><div class="seg" id="letLang"><button data-l="sv" class="${L.lang==='sv'?'on':''}">Svenska</button><button data-l="en" class="${L.lang==='en'?'on':''}">English</button></div></label>
+  <label class="f"><span>Utseende från CV</span><select data-k="${b}.variantId">${D.variants.map(v=>`<option value="${v.id}"${L.variantId===v.id?' selected':''}>${esc(v.name)}</option>`).join('')}</select></label>
+  <div class="row"><button id="dupL">Kopiera brevet</button><button id="delL">Ta bort brevet</button></div>`)
+ +card('lto','Mottagare',`${fld('Mottagare',b+'.recipient',{ph:'t.ex. Anna Andersson, rekryterare'})}<div class="grid2">${fld('Företag',b+'.company')}${fld('Datum',b+'.date',{type:'date'})}</div>${fld('Adress',b+'.address')}`)
+ +card('lbody','Text',`${fld('Rubrik',b+'.subject',{ph:L.lang==='en'?'Application for the role of …':'Ansökan till tjänsten som …'})}${fld('Brevtext',b+'.body',{area:1,rows:14})}${fld('Avslutning',b+'.closing',{ph:W[L.lang].closing})}`);
+}
+function renderEditor(){ensureActive();const isL=D.active.kind==='letter';
+ if(isL)UI.tab='letter';else if(UI.tab==='letter')UI.tab='content';
+ $('#side').innerHTML=(isL?'':`<div class="tabs" id="tabs"><button data-tab="content" class="${UI.tab==='content'?'on':''}">Innehåll</button><button data-tab="design" class="${UI.tab==='design'?'on':''}">Utseende</button></div>`)
+  +(isL?editorLetter():UI.tab==='design'?editorDesign():editorContent());
+ renderDocSel();renderPaper();
+}
+function renderDocSel(){$('#docSel').innerHTML=`<optgroup label="CV">${D.variants.map(v=>`<option value="cv:${v.id}"${D.active.id===v.id?' selected':''}>${esc(v.name||'CV')}</option>`).join('')}</optgroup>${D.letters.length?`<optgroup label="Personliga brev">${D.letters.map(l=>`<option value="letter:${l.id}"${D.active.id===l.id?' selected':''}>${esc(l.name||'Brev')}</option>`).join('')}</optgroup>`:''}`}
+
+/* typing updates the data and the paper, without redrawing the editor (so focus stays) */
+$('#side').addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;
+ let val=t.type==='checkbox'?t.checked:t.dataset.num?+t.value:t.value;setP(k,val,!!t.dataset.bi);
+ if(t.type==='range'){const o=t.parentElement.querySelector('output');if(o)o.textContent=k.endsWith('.spacing')?Math.round(val*100)+' %':k.endsWith('.size')?val+' pt':val+' / 5'}
+ const eh=t.closest('.entry')?.querySelector('.ehead b');if(eh&&t.closest('label')===t.closest('.entry').querySelector('label.f')&&t.type!=='checkbox')eh.textContent=t.value||'Ny post';
+ if(k.endsWith('.name'))renderDocSel();
+ save();renderPaper()});
+$('#side').addEventListener('change',e=>{const t=e.target;if(t.tagName==='SELECT'||t.type==='checkbox'){if(t.id==='ownSum'){const v=cur();v.summary=t.checked?JSON.parse(JSON.stringify(D.summary||{sv:'',en:''})):null;save();renderEditor();return}
+ if(t.dataset.k&&(/\.(photo|current)$/.test(t.dataset.k)))renderEditor()}});
+$('#side').addEventListener('toggle',e=>{const c=e.target.closest?.('[data-card]');if(c){UI.open[c.dataset.card]=c.open;saveUI()}},true);
+$('#side').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const v=D.active.kind==='cv'?cur():null;
+ if(t.dataset.tab){UI.tab=t.dataset.tab;saveUI();renderEditor();return}
+ if(t.closest('#editLang')){UI.edit=t.dataset.l;saveUI();renderEditor();return}
+ if(t.closest('#cvLang')){v.lang=t.dataset.l;save();renderEditor();return}
+ if(t.closest('#letLang')){cur().lang=t.dataset.l;save();renderEditor();return}
+ if(t.dataset.add){const k=t.dataset.add,e2={id:uid()};
+  if(k==='experience')Object.assign(e2,{role:{sv:'',en:''},org:'',place:'',start:'',end:'',current:false,desc:{sv:'',en:''}});
+  if(k==='education')Object.assign(e2,{degree:{sv:'',en:''},school:'',place:'',start:'',end:'',current:false,desc:{sv:'',en:''}});
+  if(k==='skills')Object.assign(e2,{name:{sv:'',en:''},level:3});if(k==='languages')Object.assign(e2,{name:{sv:'',en:''},level:{sv:'',en:''}});
+  if(k==='certs')Object.assign(e2,{name:{sv:'',en:''},issuer:'',date:''});if(k==='projects')Object.assign(e2,{name:{sv:'',en:''},link:'',start:'',end:'',current:false,desc:{sv:'',en:''}});
+  (D.sections[k]=D.sections[k]||[]).unshift(e2);UI.open[k]=true;save();renderEditor();$(`[data-entry="${e2.id}"] input`)?.focus();return}
+ if(t.dataset.mv){const[k,id,d]=t.dataset.mv.split(':'),a=D.sections[k],i=a.findIndex(x=>x.id===id),j=i+ +d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save();renderEditor();return}
+ if(t.dataset.del){const[k,id]=t.dataset.del.split(':'),a=D.sections[k],i=a.findIndex(x=>x.id===id),gone=a.splice(i,1)[0];save();renderEditor();
+  toast('Borttaget',esc(tx(gone.role||gone.degree||gone.name,UI.edit)||'Posten'),'Ångra',()=>{a.splice(i,0,gone);save();renderEditor()});return}
+ if(t.dataset.toggleHide){const id=t.dataset.toggleHide;v.hide[id]?delete v.hide[id]:v.hide[id]=true;save();renderEditor();return}
+ if(t.id==='phAdd'){$('#photoIn').click();return}
+ if(t.id==='phDel'){const old=D.profile.photo;D.profile.photo='';save();renderEditor();toast('Fotot borttaget','','Ångra',()=>{D.profile.photo=old;save();renderEditor()});return}
+ if(t.dataset.tpl){v.template=t.dataset.tpl;save();renderEditor();return}
+ if(t.dataset.acc){v.accent=t.dataset.acc;save();renderEditor();return}
+ if(t.dataset.col!=null){const x=v.layout[+t.dataset.col];x.col=x.col==='side'?'main':'side';save();renderEditor();return}
+ if(t.dataset.lmv){const[i,d]=t.dataset.lmv.split(':').map(Number),a=v.layout,j=i+d;[a[i],a[j]]=[a[j],a[i]];save();renderEditor();return}
+ if(t.dataset.lshow!=null){const x=v.layout[+t.dataset.lshow];x.show=!x.show;save();renderEditor();return}
+ if(t.id==='dupV'){const c=JSON.parse(JSON.stringify(v));c.id=uid();c.name=v.name+' (kopia)';D.variants.push(c);D.active={kind:'cv',id:c.id};save();renderEditor();toast('Ny version','Ändra mall, färger och vilka poster som syns utan att påverka originalet');return}
+ if(t.id==='delV'){if(D.variants.length<2){toast('Det här är din enda CV-version','Skapa en ny innan du tar bort den');return}const i=D.variants.indexOf(v);D.variants.splice(i,1);D.active={kind:'cv',id:D.variants[0].id};save();renderEditor();
+  toast('Version borttagen',esc(v.name),'Ångra',()=>{D.variants.splice(i,0,v);D.active={kind:'cv',id:v.id};save();renderEditor()});return}
+ if(t.id==='dupL'){const L=cur(),c=JSON.parse(JSON.stringify(L));c.id=uid();c.name=L.name+' (kopia)';D.letters.push(c);D.active={kind:'letter',id:c.id};save();renderEditor();return}
+ if(t.id==='delL'){const L=cur(),i=D.letters.indexOf(L);D.letters.splice(i,1);D.active={kind:'cv',id:D.variants[0].id};save();renderEditor();toast('Brevet borttaget',esc(L.name),'Ångra',()=>{D.letters.splice(i,0,L);D.active={kind:'letter',id:L.id};save();renderEditor()});return}
+});
+$('#side').addEventListener('input',e=>{if(e.target.id==='accPick'){cur().accent=e.target.value;save();renderPaper();$$('.sw button').forEach(b=>b.classList.remove('on'))}});
+$('#photoIn').onchange=async()=>{const f=$('#photoIn').files[0];$('#photoIn').value='';if(!f)return;
+ const img=new Image();img.src=URL.createObjectURL(f);await img.decode().catch(()=>{});const s=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=480;
+ c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,480,480);D.profile.photo=c.toDataURL('image/jpeg',.86);save();renderEditor()};
+$('#docSel').onchange=e=>{const[k,id]=e.target.value.split(':');D.active={kind:k,id};save(false);renderEditor()};
+$('#newBtn').onclick=()=>openPanel('Nytt dokument',`<p class="muted" style="margin:0">Alla versioner använder samma uppgifter. Du ändrar bara utseende, språk och vilka poster som syns.</p>
+ <div class="row"><button class="pri" data-new="cv">Ny CV-version</button><button data-new="letter">Nytt personligt brev</button></div>`);
+$('#printBtn').onclick=()=>{if(innerWidth<=900)setM('prev');setTimeout(()=>window.print(),120)};
+function setM(m){$('#ws').dataset.m=m;$$('#mtabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));if(m==='prev')fitPaper();scrollTo(0,0)}
+$('#mtabs').onclick=e=>{const b=e.target.closest('button');if(b)setM(b.dataset.m)};
+addEventListener('beforeprint',()=>{$('#pw').dataset.t=$('#pw').style.transform;$('#pw').style.transform='none'});
+addEventListener('afterprint',()=>fitPaper());
+
+/* ---------- panel, toasts ---------- */
+function openPanel(title,html){closePanel();const s=document.createElement('div');s.id='scrim';s.onclick=closePanel;const p=document.createElement('div');p.id='panel';p.setAttribute('role','dialog');
+ p.innerHTML=`<div class="ph"><h2>${esc(title)}</h2><button id="pClose">Stäng</button></div><div class="pb">${html}</div>`;document.body.append(s,p);$('#pClose').onclick=closePanel;p.onclick=panelClick}
+function closePanel(){$('#panel')?.remove();$('#scrim')?.remove()}
+addEventListener('keydown',e=>{if(e.key==='Escape')closePanel()});
+function toast(t,sub,btn,fn,ms){const el=document.createElement('div');el.className='toast';el.setAttribute('role','status');el.innerHTML=`<span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span>${btn?`<button>${esc(btn)}</button>`:''}`;
+ if(btn)el.querySelector('button').onclick=()=>{el.remove();fn()};$('#toasts').append(el);setTimeout(()=>el.remove(),ms||(btn?8000:3500))}
+function panelClick(e){const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.new==='cv'){const base=cur()&&D.active.kind==='cv'?cur():D.variants[0],c=base?JSON.parse(JSON.stringify(base)):mkVariant(null,'CV','sv');c.id=uid();c.name='Ny version';c.hide={};D.variants.push(c);D.active={kind:'cv',id:c.id};UI.tab='design';save();closePanel();renderEditor();return}
+ if(t.dataset.new==='letter'){const v=D.active.kind==='cv'?cur():D.variants[0],L=mkLetter(v?.id,v?.lang||'sv');D.letters.push(L);D.active={kind:'letter',id:L.id};save();closePanel();renderEditor();return}
+ if(t.dataset.skin){S.skin=t.dataset.skin;saveS();applyS();openSettings();return}
+ if(t.dataset.uacc){S.acc=t.dataset.uacc;saveS();applyS();openSettings();return}
+ if(t.id==='expBtn'){const b=new Blob([JSON.stringify(D,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`cv-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();return}
+ if(t.id==='impBtn'){$('#importIn').click();return}
+ if(t.id==='verBtn'){checkVersion(true);return}
+ if(t.id==='resetBtn'){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Tryck igen för att radera allt';return}const old=D;D=exampleData();save();closePanel();renderEditor();toast('Allt raderat','Exemplet är tillbaka','Ångra',()=>{D=old;save();renderEditor()});return}
+ if(t.id==='inBtn'){signIn();return}if(t.id==='outBtn'){signOut();return}if(t.id==='syncBtn'){syncNow();return}
+}
+$('#importIn').onchange=async()=>{const f=$('#importIn').files[0];$('#importIn').value='';if(!f)return;
+ try{const j=JSON.parse(await f.text());if(!j.profile||!j.variants)throw new Error('Det här är ingen CV-fil');const old=D;D=j;D.updatedAt=Date.now();ensureActive();save();closePanel();renderEditor();
+  toast('Importerat',esc([j.profile.first,j.profile.last].filter(Boolean).join(' ')),'Ångra',()=>{D=old;save();renderEditor()})}catch(e){toast('Kunde inte importera',esc(e.message))}};
+
+/* ---------- settings: theme, app colour, backup, account, version ---------- */
+function applyS(){const dark=S.skin==='dark'||(S.skin==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.body.dataset.skin=dark?'dark':'light';
+ document.documentElement.style.setProperty('--acc',S.acc);document.querySelector('meta[name=theme-color]').content=dark?'#16171c':'#ffffff'}
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyS);
+function openSettings(){openPanel('Inställningar',`<h3>Utseende</h3><div class="seg" style="width:100%">${[['auto','Auto'],['light','Ljust'],['dark','Mörkt']].map(([k,n])=>`<button data-skin="${k}" class="${S.skin===k?'on':''}" style="flex:1">${n}</button>`).join('')}</div>
+ <div class="sw">${SWATCH.map(c=>`<button data-uacc="${c}" class="${S.acc===c?'on':''}" style="background:${c}" aria-label="Appfärg ${c}"></button>`).join('')}</div><p class="hint">Appens färg. Färgen på själva CV:t väljer du under Utseende.</p>
+ <h3>Konto</h3>${acctHTML()}
+ <h3>Säkerhetskopia</h3><div class="row"><button id="expBtn">Exportera (JSON)</button><button id="impBtn">Importera</button></div><p class="hint">Allt sparas automatiskt i den här webbläsaren${SBU?' och på ditt konto':''}.</p>
+ <h3>Om</h3><div class="ver">Version ${APP_VERSION} · ${APP_DATE}</div><div class="row"><button id="verBtn">Sök efter uppdateringar</button></div>
+ <h3>Radera</h3><div class="row"><button id="resetBtn">Radera allt och börja om</button></div>`)}
+$('#setBtn').onclick=openSettings;
+async function checkVersion(manual){try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();
+ if(j.version&&j.version!==APP_VERSION)toast('Ny version finns',`${esc(j.version)} · ${esc(j.date||'')}`,'Ladda om',()=>location.reload(),20000);else if(manual)toast('Du har senaste versionen',`${APP_VERSION} · ${APP_DATE}`)}catch(e){if(manual)toast('Kunde inte söka efter uppdateringar','Kontrollera anslutningen')}}
+
+/* ---------- account and sync (same Supabase project as Lorebook; your file lives in your own private folder) ---------- */
+const SB_URL='https://ewpphazmmvgoazbuzzho.supabase.co',SB_KEY='sb_publishable_lWFKbW4At1jGYFqGjjnZlw_u6yk2G3r',SB_BUCKET='lorebook',SB_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm';
+let SB=null,SBU=null,syncing=false,pushT=0;
+const SYNC=(()=>{try{return JSON.parse(localStorage.getItem('cved.sync')||'{}')}catch(e){return{}}})();const saveSync=()=>{try{localStorage.setItem('cved.sync',JSON.stringify(SYNC))}catch(e){}};
+async function sbInit(){if(SB)return SB;const {createClient}=await import(SB_LIB);
+ SB=createClient(SB_URL,SB_KEY,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'cved.auth'}});
+ SB.auth.onAuthStateChange((ev,s)=>{const was=SBU?.id;SBU=s?.user||null;renderAcct();if(SBU&&SBU.id!==was)setTimeout(syncNow,300)});
+ const {data}=await SB.auth.getSession();SBU=data.session?.user||null;renderAcct();return SB}
+async function signIn(){try{await sbInit()}catch(e){toast('Kunde inte ladda inloggningen','Kontrollera anslutningen');return}
+ await SB.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}})}
+async function signOut(){if(!SB)return;await SB.auth.signOut();SBU=null;renderAcct();closePanel();toast('Utloggad','Dina dokument finns kvar i den här webbläsaren')}
+const path=()=>`${SBU.id}/cv-editor/data.json`;
+function schedulePush(){if(!SBU)return;clearTimeout(pushT);pushT=setTimeout(()=>syncNow(true),4000)}
+/* newest wins; if both changed since the last sync, the other copy is kept as a backup you can import */
+async function syncNow(quiet){if(!SBU||syncing)return;syncing=true;renderAcct();
+ try{const st=SB.storage.from(SB_BUCKET);let remote=null;const {data,error}=await st.download(path());if(!error&&data)remote=JSON.parse(await data.text());
+  const lu=D.updatedAt||0,ru=remote?.updatedAt||0,base=SYNC.at||0;
+  if(remote&&ru>lu){if(lu>base){try{localStorage.setItem('cved.conflict',JSON.stringify(D))}catch(e){}}D=remote;ensureActive();save(false);try{localStorage.setItem('cved.data',JSON.stringify(D))}catch(e){}renderEditor();if(!quiet)toast('Hämtat från ditt konto','')}
+  else if(D.example&&!remote){/* nothing of yours yet: don't upload the example */}
+  else if(!remote||lu>ru){const {error:e2}=await st.upload(path(),new Blob([JSON.stringify(D)],{type:'application/json'}),{upsert:true,contentType:'application/json'});if(e2)throw e2;if(!quiet)toast('Sparat på ditt konto','')}
+  SYNC.at=Math.max(lu,ru);SYNC.last=Date.now();saveSync()}
+ catch(e){toast('Synkningen misslyckades',esc(e.message||e))}finally{syncing=false;renderAcct()}}
+function acctHTML(){if(!SBU)return`<p class="hint" style="margin:0">Logga in för att spara dina CV:n på ditt konto och komma åt dem på alla enheter.</p><button class="gbtn" id="inBtn"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Fortsätt med Google</button>`;
+ const m=SBU.user_metadata||{};return`<div class="who">${m.avatar_url?`<img src="${esc(m.avatar_url)}" alt="" referrerpolicy="no-referrer">`:`<span class="av">${esc((m.full_name||SBU.email||'?')[0])}</span>`}<div><b>${esc(m.full_name||SBU.email)}</b><div class="hint" style="margin:0">${syncing?'Synkar…':'Senast synkat '+(SYNC.last?new Date(SYNC.last).toLocaleString('sv-SE'):'aldrig')}</div></div></div><div class="row"><button class="pri" id="syncBtn">Synka nu</button><button id="outBtn">Logga ut</button></div>`}
+function renderAcct(){const b=$('#acctBtn'),m=SBU?.user_metadata||{};b.innerHTML=SBU&&m.avatar_url?`<img src="${esc(m.avatar_url)}" alt="" referrerpolicy="no-referrer">`:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
+ if($('#panel')&&$('.who, #inBtn'))openSettings()}
+$('#acctBtn').onclick=openSettings;
+(async()=>{const q=new URLSearchParams(location.search);
+ if(q.has('code')){try{await sbInit();const {error}=await SB.auth.exchangeCodeForSession(q.get('code'));if(error)throw error;toast('Inloggad','Dina CV:n sparas nu på ditt konto')}catch(e){toast('Inloggningen misslyckades',esc(e.message||e))}history.replaceState(null,'',location.pathname)}
+ else if(localStorage.getItem('cved.auth'))sbInit().catch(()=>{})})();
+addEventListener('visibilitychange',()=>{if(document.hidden&&SBU)syncNow(true)});
+
+/* ---------- start ---------- */
+applyS();renderAcct();renderEditor();document.fonts?.ready.then(fitPaper);setTimeout(()=>checkVersion(false),1500);
+</script>
+</body>
+</html>
