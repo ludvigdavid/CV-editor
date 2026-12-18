@@ -26,8 +26,8 @@ button:disabled{opacity:.5;cursor:default}
 input,select,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:15px;width:100%;min-width:0}
 textarea{resize:vertical;min-height:70px;line-height:1.45}
 input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(--acc) 40%,transparent);border-color:var(--acc)}
-label.f{display:grid;gap:4px;font-size:12.5px;color:var(--muted);font-weight:500}
-label.f>span{display:flex;justify-content:space-between;gap:6px}
+.f{display:grid;gap:4px;font-size:12.5px;color:var(--muted);font-weight:500}
+.f>span{display:flex;justify-content:space-between;gap:6px;min-height:22px;align-items:center}
 .muted{color:var(--muted)}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row>button{flex:1 1 auto}
@@ -80,6 +80,10 @@ main.ws{display:grid;grid-template-columns:minmax(380px,500px) 1fr;height:calc(1
 .chk input{width:18px;height:18px;accent-color:var(--acc);flex:none}
 .add{border-style:dashed;background:none;color:var(--muted);font-weight:600}
 .bi{font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);border-radius:5px;padding:0 4px;line-height:15px}
+.fl{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bitog{min-height:0;height:22px;padding:0 7px;font-size:10.5px;font-weight:700;letter-spacing:.04em;border-radius:6px;color:var(--muted);background:none;border:1px solid var(--line);flex:none}
+.bitog.on{color:#fff;background:var(--acc);border-color:var(--acc)}
+.bil{display:flex;align-items:center;gap:8px}.bil+.bil{margin-top:6px}.bil>input,.bil>textarea{flex:1;min-width:0}.bil .bi{flex:none;width:24px;text-align:center}
 .langbar{display:flex;align-items:center;gap:6px 10px;margin:0 0 12px;font-size:13px;color:var(--muted);flex-wrap:wrap}.langbar .muted{flex-basis:100%}
 .seg{display:inline-flex;justify-self:start;width:max-content;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
 .seg button{border:0;border-radius:0;min-height:32px;padding:4px 12px;background:var(--bg);font-weight:600;color:var(--muted)}
@@ -289,7 +293,7 @@ main.ws{display:grid;grid-template-columns:minmax(380px,500px) 1fr;height:calc(1
 <input type="file" id="importIn" accept=".json,application/json" hidden>
 
 <script>
-const APP_VERSION='1.1.1',APP_DATE='2026-12-18 19:46:10';
+const APP_VERSION='1.2.0',APP_DATE='2026-12-18 19:53:19';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -318,7 +322,7 @@ function exampleData(){
    projects:[{id:uid(),name:{sv:'Budgetverktyg i Excel',en:'Budget tool in Excel'},link:'',start:'2024-01',end:'',current:false,desc:{sv:'Byggde en mall för avdelningarnas budgetar',en:'Built a template for department budgets'}}],
   },
   interests:{sv:'Läsning, träning, programmering av egna appar',en:'Reading, training, building my own apps'},
-  references:{sv:'',en:''},
+  references:'',
   variants:[mkVariant(v1,'Controller · svenska','sv','modern'),mkVariant(v2,'Controller · English','en','classic')],
   letters:[],
   active:{kind:'cv',id:v1}};
@@ -331,7 +335,9 @@ function mkLetter(variantId,lang){return{id:uid(),name:lang==='en'?'Cover letter
 let D;try{D=JSON.parse(localStorage.getItem('cved.data')||'null')}catch(e){D=null}
 if(!D||!D.variants)D=exampleData();
 /* older saves: add what newer versions expect */
-function upgrade(D){D.sections.merits=D.sections.merits||[];for(const v of D.variants){v.titles=v.titles||{};v.desc=v.desc||'bullets';if(v.signature==null)v.signature=false;
+function merge1(o){if(Array.isArray(o)){o.forEach(merge1);return o}if(!o||typeof o!=='object')return o;
+ for(const k in o){const x=o[k];if(x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).every(q=>q==='sv'||q==='en')&&Object.keys(x).length){const a=x.sv||'',b=x.en||'';if(!a||!b||a===b)o[k]=a||b}else if(k!=='layout'&&k!=='hide'&&k!=='titles')merge1(x)}return o}
+function upgrade(D){merge1(D.profile);merge1(D.sections);for(const k of['summary','interests','references']){const x=D[k];if(x&&typeof x==='object'){const a=x.sv||'',b=x.en||'';if(!a||!b||a===b)D[k]=a||b}}for(const v of D.variants)if(v.summary&&typeof v.summary==='object'){const a=v.summary.sv||'',b=v.summary.en||'';if(!a||!b||a===b)v.summary=a||b}D.sections.merits=D.sections.merits||[];for(const v of D.variants){v.titles=v.titles||{};v.desc=v.desc||'bullets';if(v.signature==null)v.signature=false;
  if(!v.layout.some(x=>x.key==='merits')){const i=v.layout.findIndex(x=>x.key==='interests');v.layout.splice(i<0?v.layout.length:i,0,{key:'merits',col:'side',show:true})}}return D}
 upgrade(D);
 const UI=Object.assign({edit:'sv',tab:'content',open:{personal:true}},(()=>{try{return JSON.parse(localStorage.getItem('cved.ui')||'{}')}catch(e){return{}}})());
@@ -436,12 +442,16 @@ addEventListener('resize',()=>fitPaper());
 /* ---------- the editor ---------- */
 const ICON={up:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',down:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',del:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>',eye:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>',eyeoff:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10 10 0 0 1 12 19c-7 0-11-7-11-7a18 18 0 0 1 5.1-5.9M9.9 4.2A9 9 0 0 1 12 4c7 0 11 7 11 7a18 18 0 0 1-2.2 3.2M1 1l22 22"/></svg>'};
 /* a field: data-k is the path into D; bilingual fields store one text per language */
-function fld(label,path,o={}){const bi=o.bi,val=getP(path),v=bi?tx(val,UI.edit)&&((val||{})[UI.edit]??''):(val??'');
- const lab=`<span>${esc(label)}${bi?` <i class="bi">${UI.edit.toUpperCase()}</i>`:''}</span>`;
- if(o.area)return`<label class="f">${lab}<textarea data-k="${path}"${bi?' data-bi="1"':''} rows="${o.rows||3}" placeholder="${esc(o.ph||'')}">${esc(bi?(val||{})[UI.edit]||'':v)}</textarea></label>`;
- return`<label class="f">${lab}<input data-k="${path}"${bi?' data-bi="1"':''} type="${o.type||'text'}" value="${esc(bi?(val||{})[UI.edit]||'':v)}" placeholder="${esc(o.ph||'')}"${o.type==='month'?' pattern="\\d{4}-\\d{2}"':''}></label>`}
+function fld(label,path,o={}){const bi=o.bi,val=getP(path),split=bi&&val&&typeof val==='object';
+ const tog=bi?`<button type="button" class="bitog${split?' on':''}" data-split="${path}" title="${split?'Använd samma text på båda språken':'Skriv olika text på svenska och engelska'}" aria-pressed="${split}">SV/EN</button>`:'';
+ const lab=`<span class="fl"><span>${esc(label)}</span>${tog}</span>`;
+ const one=(v,lang)=>{const at=`data-k="${path}"${lang?` data-lang="${lang}"`:''} placeholder="${esc(o.ph||'')}"`;const tag=lang?`<i class="bi">${lang.toUpperCase()}</i>`:'';
+  const ctl=o.area?`<textarea ${at} rows="${o.rows||3}">${esc(v)}</textarea>`:`<input ${at} type="${o.type||'text'}" value="${esc(v)}"${o.type==='month'?' pattern="\\d{4}-\\d{2}"':''}>`;
+  return lang?`<div class="bil">${tag}${ctl}</div>`:ctl};
+ if(split)return`<div class="f">${lab}${one(val.sv||'','sv')}${one(val.en||'','en')}</div>`;
+ return`<label class="f">${lab}${one(val??'')}</label>`}
 function getP(p){return p.split('.').reduce((o,k)=>o==null?o:(k.startsWith('#')?o.find(x=>x.id===k.slice(1)):o[k]),D)}
-function setP(p,val,bi){const ks=p.split('.'),last=ks.pop(),o=getP(ks.join('.'))||D;if(bi){if(typeof o[last]!=='object'||!o[last])o[last]={sv:'',en:''};o[last][UI.edit]=val}else o[last]=val}
+function setP(p,val,lang){const ks=p.split('.'),last=ks.pop(),o=getP(ks.join('.'))||D;if(lang){if(typeof o[last]!=='object'||!o[last])o[last]={sv:'',en:''};o[last][lang]=val}else o[last]=val}
 const OPEN_DEFAULT=new Set(['personal','variant','tpl','style','layout','lmeta','lto','lbody']);
 function card(id,title,inner,count){const op=UI.open[id]??OPEN_DEFAULT.has(id);return`<details class="card" data-card="${id}"${op?' open':''}><summary>${esc(title)}${count!=null?`<span class="cnt">${count}</span>`:''}</summary><div class="body">${inner}</div></details>`}
 function entryHead(kind,e,i,n,title){const v=D.active.kind==='cv'?cur():null,off=v&&v.hide[e.id];
@@ -466,7 +476,7 @@ function editorContent(){
  const ce=listCard('certs','Certifieringar',(e,i,n)=>{const p=`sections.certs.#${e.id}`;return entryHead('certs',e,i,n,tx(e.name,UI.edit))+fld('Namn',p+'.name',{bi:1})+`<div class="grid2">${fld('Utfärdare',p+'.issuer')}${fld('Datum',p+'.date',{type:'month'})}</div>`},'Lägg till certifiering');
  const pr=listCard('projects','Projekt',(e,i,n)=>{const p=`sections.projects.#${e.id}`;return entryHead('projects',e,i,n,tx(e.name,UI.edit))+fld('Projekt',p+'.name',{bi:1})+`<div class="grid2">${fld('Länk',p+'.link',{ph:'https://…'})}</div>`+fld('Länktext (ny rad = radbrytning)',p+'.linkText',{bi:1,area:1,rows:2,ph:'t.ex. uppsatsens titel'})+datesHTML(p,e,'Pågående')+fld('Beskrivning',p+'.desc',{bi:1,area:1,rows:3})},'Lägg till projekt');
  const me=listCard('merits','Andra meriter',(e,i,n)=>{const p=`sections.merits.#${e.id}`;return entryHead('merits',e,i,n,tx(e.role,UI.edit)||e.org)+fld('Merit / roll',p+'.role',{bi:1,ph:'t.ex. Fotbollsspelare'})+`<div class="grid2">${fld('Förening / organisation',p+'.org')}${fld('Ort',p+'.place')}</div>`+datesHTML(p,e,'Pågår')+fld('Beskrivning',p+'.desc',{bi:1,area:1,rows:2})},'Lägg till merit');
- return `<div class="langbar"><span>Du skriver på</span><div class="seg" id="editLang"><button data-l="sv" class="${UI.edit==='sv'?'on':''}">Svenska</button><button data-l="en" class="${UI.edit==='en'?'on':''}">English</button></div><span class="muted" style="font-size:12px">Fält märkta <i class="bi">${UI.edit.toUpperCase()}</i> har en text per språk</span></div>`
+ return ``
   +card('personal','Personuppgifter',personal)+card('summary','Profil',summary)+exp+edu+sk+la+ce+pr+me
   +card('other','Intressen och referenser',fld('Intressen',`interests`,{bi:1,area:1,rows:2})+fld('Referenser',`references`,{bi:1,area:1,rows:2,ph:W[UI.edit].refDefault}));
 }
@@ -512,25 +522,29 @@ function renderDocSel(){$('#docSel').innerHTML=`<optgroup label="CV">${D.variant
 
 /* typing updates the data and the paper, without redrawing the editor (so focus stays) */
 $('#side').addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;
- let val=t.type==='checkbox'?t.checked:t.dataset.num?+t.value:t.value;setP(k,val,!!t.dataset.bi);
+ let val=t.type==='checkbox'?t.checked:t.dataset.num?+t.value:t.value;setP(k,val,t.dataset.lang);
  if(t.type==='range'){const o=t.parentElement.querySelector('output');if(o)o.textContent=k.endsWith('.spacing')?Math.round(val*100)+' %':k.endsWith('.size')?val+' pt':k.endsWith('.sideW')?val+' mm':val+' / 5'}
- const eh=t.closest('.entry')?.querySelector('.ehead b');if(eh&&t.closest('label')===t.closest('.entry').querySelector('label.f')&&t.type!=='checkbox')eh.textContent=t.value||'Ny post';
+ const eh=t.closest('.entry')?.querySelector('.ehead b');if(eh&&t.closest('.f')===t.closest('.entry').querySelector('.f')&&t.type!=='checkbox'&&t.dataset.lang!=='en')eh.textContent=t.value||'Ny post';
  if(k.endsWith('.name'))renderDocSel();
  save();renderPaper()});
-$('#side').addEventListener('change',e=>{const t=e.target;if(t.tagName==='SELECT'||t.type==='checkbox'){if(t.id==='ownSum'){const v=cur();v.summary=t.checked?JSON.parse(JSON.stringify(D.summary||{sv:'',en:''})):null;save();renderEditor();return}
+$('#side').addEventListener('change',e=>{const t=e.target;if(t.tagName==='SELECT'||t.type==='checkbox'){if(t.id==='ownSum'){const v=cur();v.summary=t.checked?JSON.parse(JSON.stringify(D.summary||'')):null;save();renderEditor();return}
  if(t.dataset.k&&(/\.(photo|current)$/.test(t.dataset.k)))renderEditor()}});
 $('#side').addEventListener('toggle',e=>{const c=e.target.closest?.('[data-card]');if(c){UI.open[c.dataset.card]=c.open;saveUI()}},true);
 $('#side').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const v=D.active.kind==='cv'?cur():null;
+ if(t.dataset.split){const pth=t.dataset.split,cur0=getP(pth);
+  if(cur0&&typeof cur0==='object'){const keep=cur0.sv||cur0.en||'',lost=cur0.sv&&cur0.en&&cur0.sv!==cur0.en;setP(pth,keep);save();renderEditor();
+   if(lost)toast('Samma text på båda språken','Den engelska texten togs bort','Ångra',()=>{setP(pth,cur0);save();renderEditor()})}
+  else{setP(pth,{sv:cur0||'',en:cur0||''});save();renderEditor();$(`[data-k="${pth}"][data-lang="en"]`)?.focus()}return}
  if(t.dataset.tab){UI.tab=t.dataset.tab;saveUI();renderEditor();return}
  if(t.closest('#editLang')){UI.edit=t.dataset.l;saveUI();renderEditor();return}
  if(t.closest('#cvLang')){v.lang=t.dataset.l;save();renderEditor();return}
  if(t.closest('#letLang')){cur().lang=t.dataset.l;save();renderEditor();return}
  if(t.dataset.add){const k=t.dataset.add,e2={id:uid()};
-  if(k==='experience')Object.assign(e2,{role:{sv:'',en:''},org:'',place:'',start:'',end:'',current:false,desc:{sv:'',en:''}});
-  if(k==='education')Object.assign(e2,{degree:{sv:'',en:''},school:'',place:'',start:'',end:'',current:false,desc:{sv:'',en:''}});
-  if(k==='skills')Object.assign(e2,{name:{sv:'',en:''},level:3});if(k==='languages')Object.assign(e2,{name:{sv:'',en:''},level:{sv:'',en:''}});
-  if(k==='certs')Object.assign(e2,{name:{sv:'',en:''},issuer:'',date:''});if(k==='projects')Object.assign(e2,{name:{sv:'',en:''},link:'',linkText:{sv:'',en:''},start:'',end:'',current:false,desc:{sv:'',en:''}});
-  if(k==='merits')Object.assign(e2,{role:{sv:'',en:''},org:'',place:'',start:'',end:'',current:false,desc:{sv:'',en:''}});
+  if(k==='experience')Object.assign(e2,{role:'',org:'',place:'',start:'',end:'',current:false,desc:''});
+  if(k==='education')Object.assign(e2,{degree:'',school:'',place:'',start:'',end:'',current:false,desc:''});
+  if(k==='skills')Object.assign(e2,{name:'',level:3});if(k==='languages')Object.assign(e2,{name:'',level:''});
+  if(k==='certs')Object.assign(e2,{name:'',issuer:'',date:''});if(k==='projects')Object.assign(e2,{name:'',link:'',linkText:'',start:'',end:'',current:false,desc:''});
+  if(k==='merits')Object.assign(e2,{role:'',org:'',place:'',start:'',end:'',current:false,desc:''});
   (D.sections[k]=D.sections[k]||[]).unshift(e2);UI.open[k]=true;save();renderEditor();$(`[data-entry="${e2.id}"] input`)?.focus();return}
  if(t.dataset.mv){const[k,id,d]=t.dataset.mv.split(':'),a=D.sections[k],i=a.findIndex(x=>x.id===id),j=i+ +d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save();renderEditor();return}
  if(t.dataset.del){const[k,id]=t.dataset.del.split(':'),a=D.sections[k],i=a.findIndex(x=>x.id===id),gone=a.splice(i,1)[0];save();renderEditor();
