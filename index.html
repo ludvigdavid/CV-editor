@@ -348,7 +348,7 @@ main.ws{display:grid;grid-template-columns:minmax(380px,500px) 1fr;height:calc(1
 <input type="file" id="importIn" accept=".json,application/json" hidden>
 
 <script>
-const APP_VERSION='1.4.0',APP_DATE='2026-12-18 21:36:27';
+const APP_VERSION='1.4.1',APP_DATE='2026-12-18 21:37:56';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -398,7 +398,19 @@ upgrade(D);
 const UI=Object.assign({edit:'sv',tab:'content',open:{personal:true}},(()=>{try{return JSON.parse(localStorage.getItem('cved.ui')||'{}')}catch(e){return{}}})());
 const S=Object.assign({skin:'auto',acc:'#d6334a',ui:/^sv|^nb|^no|^da/i.test(navigator.language||'')?'sv':'en'},(()=>{try{return JSON.parse(localStorage.getItem('cved.settings')||'{}')}catch(e){return{}}})());
 let saveT=0;
-function save(touch=true){if(touch){D.updatedAt=Date.now();delete D.example}clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('cved.data',JSON.stringify(D))}catch(e){toast('Kunde inte spara','Lagringen är full: ta bort ett foto eller exportera en backup')}if(touch)schedulePush()},250)}
+function save(touch=true){if(touch)histMark();else if(!histT)histSnap=JSON.stringify(D);if(touch){D.updatedAt=Date.now();delete D.example}clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('cved.data',JSON.stringify(D))}catch(e){toast('Kunde inte spara','Lagringen är full: ta bort ett foto eller exportera en backup')}if(touch)schedulePush()},250)}
+/* undo history: Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z (or Ctrl+Y). Quick changes in a row count as one step. */
+let HIST=[],FUT=[],histSnap=JSON.stringify(D),histT=0,histBusy=false;
+function histMark(){if(histBusy)return;if(histSnap==null)histSnap=JSON.stringify(D);if(!histT){HIST.push(histSnap);if(HIST.length>80)HIST.shift();FUT=[]}
+ clearTimeout(histT);histT=setTimeout(()=>{histT=0;histSnap=JSON.stringify(D)},700)}
+function histClose(){if(histT){clearTimeout(histT);histT=0;histSnap=JSON.stringify(D)}}
+function histGo(back){histClose();const from=back?HIST:FUT,to=back?FUT:HIST;if(!from.length){toast(back?'Inget att ångra':'Inget att göra om','');return}
+ const now=JSON.stringify(D);to.push(now);const prev=JSON.parse(from.pop());histBusy=true;D=upgrade(prev);ensureActive();save();histBusy=false;histSnap=JSON.stringify(D);
+ renderEditor();if(typeof POP!=='undefined'&&POP){if(D.active.kind==='cv')refreshPop();else closePop()}
+ $$('.toast').forEach(x=>x.remove());toast(back?'Ångrat':'Gjort om','',back?'Gör om':'Ångra',()=>histGo(!back),2200)}
+addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const k=e.key.toLowerCase();if(k!=='z'&&k!=='y')return;
+ const t=e.target;if(t.isContentEditable||t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&!/^(range|checkbox|radio|color|button|file)$/.test(t.type)))return; // text fields keep their own undo
+ e.preventDefault();histGo(!(k==='y'||e.shiftKey))});
 const saveUI=()=>{try{localStorage.setItem('cved.ui',JSON.stringify(UI))}catch(e){}};
 const saveS=()=>{try{localStorage.setItem('cved.settings',JSON.stringify(S))}catch(e){}};
 
@@ -887,7 +899,7 @@ const EN={'Innehåll':'Content','Utseende':'Design','Du skriver på':'You are wr
 'PDF fungerar på den vanliga sidan':'PDF works on the normal site','Allt raderat':'Everything deleted','Exemplet är tillbaka':'The example is back','Importerat':'Imported','Kunde inte importera':'Could not import','Det här är ingen CV-fil':'This is not a CV file','Ny version finns':'New version available','Ladda om':'Reload','Du har senaste versionen':'You have the latest version',
 'Kunde inte söka efter uppdateringar':'Could not check for updates','Kontrollera anslutningen':'Check your connection','Kunde inte ladda inloggningen':'Could not load sign-in','Utloggad':'Signed out','Dina dokument finns kvar i den här webbläsaren':'Your documents stay in this browser','Hämtat från ditt konto':'Loaded from your account','Sparat på ditt konto':'Saved to your account',
 'Synkningen misslyckades':'Sync failed','Inloggad':'Signed in','Dina CV:n sparas nu på ditt konto':'Your CVs are now saved to your account','Inloggningen misslyckades':'Sign-in failed','Lägg till ett foto under Innehåll':'Add a photo under Content','Lägg till en namnteckning under Innehåll':'Add a signature under Content',
-'Använd samma text på båda språken':'Use the same text in both languages','Dokument':'Document','Spara som PDF':'Save as PDF','Nytt dokument':'New document'};
+'Använd samma text på båda språken':'Use the same text in both languages','Inget att ångra':'Nothing to undo','Inget att göra om':'Nothing to redo','Ångrat':'Undone','Gjort om':'Redone','Gör om':'Redo','Dokument':'Document','Spara som PDF':'Save as PDF','Nytt dokument':'New document'};
 const EN_RX=[[/^Återställ all anpassning \((\d+)\)$/,(m)=>`Reset all customisation (${m[1]})`],[/^Återställ (.+)$/,m=>'Reset '+(EN[m[1][0].toUpperCase()+m[1].slice(1)]||m[1]).toLowerCase()],
  [/^Rubrik för (.+)$/,m=>'Heading for '+(EN[m[1]]||m[1])],[/^Version (.+)$/,m=>'Version '+m[1]],[/^Appfärg (.+)$/,m=>'App colour '+m[1]],[/^Senast synkat (.+)$/,m=>'Last synced '+(m[1]==='aldrig'?'never':m[1])],
  [/^(.+) återställt$/,m=>(EN[m[1]]||m[1])+' reset'],[/^(.+) syns inte i det här CV:t$/,m=>(EN[m[1]]||m[1])+' is not in this CV'],[/^sida (\d+) ↓$/,m=>`page ${m[1]} ↓`],[/^Öppna (.+) och tryck PDF där$/,m=>`Open ${m[1]} and press PDF there`]];
