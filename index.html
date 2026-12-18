@@ -293,7 +293,7 @@ main.ws{display:grid;grid-template-columns:minmax(380px,500px) 1fr;height:calc(1
 <input type="file" id="importIn" accept=".json,application/json" hidden>
 
 <script>
-const APP_VERSION='1.2.0',APP_DATE='2026-12-18 19:53:19';
+const APP_VERSION='1.2.1',APP_DATE='2026-12-18 19:57:48';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -443,12 +443,12 @@ addEventListener('resize',()=>fitPaper());
 const ICON={up:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',down:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',del:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>',eye:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>',eyeoff:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10 10 0 0 1 12 19c-7 0-11-7-11-7a18 18 0 0 1 5.1-5.9M9.9 4.2A9 9 0 0 1 12 4c7 0 11 7 11 7a18 18 0 0 1-2.2 3.2M1 1l22 22"/></svg>'};
 /* a field: data-k is the path into D; bilingual fields store one text per language */
 function fld(label,path,o={}){const bi=o.bi,val=getP(path),split=bi&&val&&typeof val==='object';
- const tog=bi?`<button type="button" class="bitog${split?' on':''}" data-split="${path}" title="${split?'Använd samma text på båda språken':'Skriv olika text på svenska och engelska'}" aria-pressed="${split}">SV/EN</button>`:'';
+ const tog=bi?`<button type="button" class="bitog${split?' on':''}" data-split="${path}" title="${split?'Använd samma text på båda språken':'Egen text för svenska och engelska (välj språk överst)'}" aria-pressed="${split}">SV/EN</button>`:'';
  const lab=`<span class="fl"><span>${esc(label)}</span>${tog}</span>`;
  const one=(v,lang)=>{const at=`data-k="${path}"${lang?` data-lang="${lang}"`:''} placeholder="${esc(o.ph||'')}"`;const tag=lang?`<i class="bi">${lang.toUpperCase()}</i>`:'';
   const ctl=o.area?`<textarea ${at} rows="${o.rows||3}">${esc(v)}</textarea>`:`<input ${at} type="${o.type||'text'}" value="${esc(v)}"${o.type==='month'?' pattern="\\d{4}-\\d{2}"':''}>`;
   return lang?`<div class="bil">${tag}${ctl}</div>`:ctl};
- if(split)return`<div class="f">${lab}${one(val.sv||'','sv')}${one(val.en||'','en')}</div>`;
+ if(split)return`<label class="f">${lab}${one(val[UI.edit]||'',UI.edit)}</label>`;
  return`<label class="f">${lab}${one(val??'')}</label>`}
 function getP(p){return p.split('.').reduce((o,k)=>o==null?o:(k.startsWith('#')?o.find(x=>x.id===k.slice(1)):o[k]),D)}
 function setP(p,val,lang){const ks=p.split('.'),last=ks.pop(),o=getP(ks.join('.'))||D;if(lang){if(typeof o[last]!=='object'||!o[last])o[last]={sv:'',en:''};o[last][lang]=val}else o[last]=val}
@@ -476,7 +476,7 @@ function editorContent(){
  const ce=listCard('certs','Certifieringar',(e,i,n)=>{const p=`sections.certs.#${e.id}`;return entryHead('certs',e,i,n,tx(e.name,UI.edit))+fld('Namn',p+'.name',{bi:1})+`<div class="grid2">${fld('Utfärdare',p+'.issuer')}${fld('Datum',p+'.date',{type:'month'})}</div>`},'Lägg till certifiering');
  const pr=listCard('projects','Projekt',(e,i,n)=>{const p=`sections.projects.#${e.id}`;return entryHead('projects',e,i,n,tx(e.name,UI.edit))+fld('Projekt',p+'.name',{bi:1})+`<div class="grid2">${fld('Länk',p+'.link',{ph:'https://…'})}</div>`+fld('Länktext (ny rad = radbrytning)',p+'.linkText',{bi:1,area:1,rows:2,ph:'t.ex. uppsatsens titel'})+datesHTML(p,e,'Pågående')+fld('Beskrivning',p+'.desc',{bi:1,area:1,rows:3})},'Lägg till projekt');
  const me=listCard('merits','Andra meriter',(e,i,n)=>{const p=`sections.merits.#${e.id}`;return entryHead('merits',e,i,n,tx(e.role,UI.edit)||e.org)+fld('Merit / roll',p+'.role',{bi:1,ph:'t.ex. Fotbollsspelare'})+`<div class="grid2">${fld('Förening / organisation',p+'.org')}${fld('Ort',p+'.place')}</div>`+datesHTML(p,e,'Pågår')+fld('Beskrivning',p+'.desc',{bi:1,area:1,rows:2})},'Lägg till merit');
- return ``
+ return `<div class="langbar"><span>Du skriver på</span><div class="seg" id="editLang"><button data-l="sv" class="${UI.edit==='sv'?'on':''}">Svenska</button><button data-l="en" class="${UI.edit==='en'?'on':''}">English</button></div><span class="muted" style="font-size:12px">Fält med <b class="bitog on" style="display:inline-block;height:auto;line-height:15px;padding:0 5px">SV/EN</b> påslaget har en egen text per språk. Övriga fält är samma på båda.</span></div>`
   +card('personal','Personuppgifter',personal)+card('summary','Profil',summary)+exp+edu+sk+la+ce+pr+me
   +card('other','Intressen och referenser',fld('Intressen',`interests`,{bi:1,area:1,rows:2})+fld('Referenser',`references`,{bi:1,area:1,rows:2,ph:W[UI.edit].refDefault}));
 }
@@ -532,9 +532,9 @@ $('#side').addEventListener('change',e=>{const t=e.target;if(t.tagName==='SELECT
 $('#side').addEventListener('toggle',e=>{const c=e.target.closest?.('[data-card]');if(c){UI.open[c.dataset.card]=c.open;saveUI()}},true);
 $('#side').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const v=D.active.kind==='cv'?cur():null;
  if(t.dataset.split){const pth=t.dataset.split,cur0=getP(pth);
-  if(cur0&&typeof cur0==='object'){const keep=cur0.sv||cur0.en||'',lost=cur0.sv&&cur0.en&&cur0.sv!==cur0.en;setP(pth,keep);save();renderEditor();
-   if(lost)toast('Samma text på båda språken','Den engelska texten togs bort','Ångra',()=>{setP(pth,cur0);save();renderEditor()})}
-  else{setP(pth,{sv:cur0||'',en:cur0||''});save();renderEditor();$(`[data-k="${pth}"][data-lang="en"]`)?.focus()}return}
+  if(cur0&&typeof cur0==='object'){const keep=cur0[UI.edit]||cur0.sv||cur0.en||'',lost=cur0.sv&&cur0.en&&cur0.sv!==cur0.en;setP(pth,keep);save();renderEditor();
+   if(lost)toast('Samma text på båda språken','Den andra språkversionen togs bort','Ångra',()=>{setP(pth,cur0);save();renderEditor()})}
+  else{setP(pth,{sv:cur0||'',en:cur0||''});save();renderEditor();$(`[data-k="${pth}"]`)?.focus()}return}
  if(t.dataset.tab){UI.tab=t.dataset.tab;saveUI();renderEditor();return}
  if(t.closest('#editLang')){UI.edit=t.dataset.l;saveUI();renderEditor();return}
  if(t.closest('#cvLang')){v.lang=t.dataset.l;save();renderEditor();return}
