@@ -92,6 +92,19 @@ main.ws{display:grid;grid-template-columns:minmax(380px,500px) 1fr;height:calc(1
 .photo .ph{width:64px;height:64px;border-radius:50%;background:var(--bg) center/cover;border:1px solid var(--line);flex:none;display:grid;place-items:center;color:var(--muted);font-size:11px}
 .photo .row{flex:1}
 .hint{font-size:12px;color:var(--muted);margin:-4px 0 0}
+.chk2{display:grid;gap:8px}
+.ck{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.4}
+.ck i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:12px;color:#fff;background:#2f9e44}
+.ck.warn i{background:#e8590c}
+.ck b{display:block;font-weight:600}.ck span{color:var(--muted)}
+.ptxt summary{cursor:pointer;font-size:13.5px;color:var(--acc);font-weight:600;padding:4px 0}
+.ptxt pre{white-space:pre-wrap;font:12px/1.5 ui-monospace,Menlo,monospace;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;max-height:340px;overflow:auto;margin:6px 0 0}
+.score{display:flex;align-items:center;gap:10px;font-size:13.5px}.score .bar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}.score .bar i{display:block;height:100%;background:var(--acc);border-radius:99px}.score span{color:var(--muted)}
+.kwh{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:4px}.kwh small{text-transform:none;letter-spacing:0;font-weight:400;margin-left:6px}
+.kwl{display:flex;flex-wrap:wrap;gap:6px}
+.kwl .kwm{min-height:32px;height:32px;padding:0 11px;font-size:13px;border-radius:99px;border-style:dashed}
+.kwl .kwf{font-size:13px;padding:6px 11px;border-radius:99px;background:color-mix(in srgb,#2f9e44 14%,transparent);color:color-mix(in srgb,#2f9e44 80%,var(--ink))}
+#mkPortal{width:100%}
 
 /* design tab */
 .tpls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -360,7 +373,7 @@ main.ws{display:grid;grid-template-columns:minmax(380px,500px) 1fr;height:calc(1
 <input type="file" id="importIn" accept=".json,application/json" hidden>
 
 <script>
-const APP_VERSION='1.4.5',APP_DATE='2026-12-19 08:36:26';
+const APP_VERSION='1.5.0',APP_DATE='2026-12-19 08:43:50';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -737,7 +750,7 @@ function fld(label,path,o={}){const bi=o.bi,val=getP(path),L=UI.edit,O=L==='sv'?
  return`<label class="f">${lab}${ctl}</label>`}
 function getP(p){return p.split('.').reduce((o,k)=>o==null?o:(k.startsWith('#')?o.find(x=>x.id===k.slice(1)):o[k]),D)}
 function setP(p,val,lang){const ks=p.split('.'),last=ks.pop(),o=getP(ks.join('.'))||D;if(lang){if(typeof o[last]!=='object'||!o[last])o[last]={sv:o[last]||'',en:''};o[last][lang]=val}else o[last]=val}
-const OPEN_DEFAULT=new Set(['cust','personal','variant','tpl','style','layout','lmeta','lto','lbody']);
+const OPEN_DEFAULT=new Set(['atscheck','kw','portal','cust','personal','variant','tpl','style','layout','lmeta','lto','lbody']);
 function card(id,title,inner,count){const op=UI.open[id]??OPEN_DEFAULT.has(id);return`<details class="card" data-card="${id}"${op?' open':''}><summary>${esc(title)}${count!=null?`<span class="cnt">${count}</span>`:''}</summary><div class="body">${inner}</div></details>`}
 function entryHead(kind,e,i,n,title){const v=D.active.kind==='cv'?cur():null,off=v&&v.hide[e.id];
  return`<div class="ehead"><b translate="no">${esc(title||'Ny post')}</b>${v?`<button class="ghost" data-toggle-hide="${e.id}" title="${off?'Visa i detta CV':'Dölj i detta CV'}" aria-label="${off?'Visa':'Dölj'}">${off?ICON.eyeoff:ICON.eye}</button>`:''}<button class="ghost" data-mv="${kind}:${e.id}:-1" ${i===0?'disabled':''} aria-label="Flytta upp">${ICON.up}</button><button class="ghost" data-mv="${kind}:${e.id}:1" ${i===n-1?'disabled':''} aria-label="Flytta ned">${ICON.down}</button><button class="ghost" data-del="${kind}:${e.id}" aria-label="Ta bort">${ICON.del}</button></div>`}
@@ -801,10 +814,65 @@ function editorLetter(){const L=cur(),b=`letters.#${L.id}`;
  +card('lto','Mottagare',`${fld('Mottagare',b+'.recipient',{ph:'t.ex. Anna Andersson, rekryterare'})}<div class="grid2">${fld('Företag',b+'.company')}${fld('Datum',b+'.date',{type:'date'})}</div>${fld('Adress',b+'.address')}`)
  +card('lbody','Text',`${fld('Rubrik',b+'.subject',{ph:L.lang==='en'?'Application for the role of …':'Ansökan till tjänsten som …'})}${fld('Brevtext',b+'.body',{area:1,rows:14})}${fld('Avslutning',b+'.closing',{ph:W[L.lang].closing})}`);
 }
+
+/* ---------- applying: what a screening system reads, keyword match against a job ad, and a plain portal version ---------- */
+/* reads the paper line by line, left to right, the way a simple CV parser reads a PDF */
+function parserText(){const sh=$('#sheet .cv');if(!sh)return'';const z=$('#sheet').getBoundingClientRect().width/$('#sheet').offsetWidth||1,top=sh.getBoundingClientRect().top,items=[];
+ const w=document.createTreeWalker(sh,NodeFilter.SHOW_TEXT);let n;
+ while(n=w.nextNode()){const t=n.nodeValue;if(!t.trim()||n.parentElement.closest('.grip,.pgnote,style'))continue;const cs=getComputedStyle(n.parentElement);if(cs.display==='none'||cs.visibility==='hidden')continue;
+  const r=document.createRange();r.selectNodeContents(n);const caps=cs.textTransform==='uppercase';
+  /* split into words so wrapped lines land on their own rows */
+  const re=/\S+/g;let m;while(m=re.exec(t)){r.setStart(n,m.index);r.setEnd(n,m.index+m[0].length);const b=r.getBoundingClientRect();if(!b.width)continue;items.push({x:b.left,r:b.right,y:(b.top-top)/z,h:b.height/z,s:caps?m[0].toUpperCase():m[0]})}}
+ items.sort((a,b)=>a.y-b.y||a.x-b.x);const rows=[];for(const it of items){const r=rows[rows.length-1];if(r&&Math.abs(r.y-it.y)<r.h*.5)r.w.push(it);else rows.push({y:it.y,h:it.h,w:[it]})}
+ return rows.map(r=>r.w.sort((a,b)=>a.x-b.x).reduce((o,x,i,a)=>o+(i&&x.x-a[i-1].r>1.5?' ':'')+x.s,'')).join('\n')}
+const STD_H=/^(arbetslivserfarenhet|erfarenhet|yrkeserfarenhet|anställningar|utbildning|utbildningar|kompetenser|färdigheter|kunskaper|språk|certifieringar|certifikat|kurser|projekt|profil|sammanfattning|om mig|kontakt|kontaktuppgifter|referenser|intressen|övriga meriter|andra meriter|work experience|experience|professional experience|employment|education|skills|languages|certifications|certificates|projects|profile|summary|contact|references|interests|other achievements|achievements)$/i;
+function atsChecks(v){const P=D.profile,l=v.lang,txt=parserText(),out=[];
+ const two=!!SIDEW[v.template];out.push(two?['warn','Två spalter','Vissa system läser raderna rakt över sidan och blandar spalterna. Använd en portalversion när du söker via ett formulär.']:['ok','En spalt','Läses i rätt ordning av alla system.']);
+ const em=P.email&&txt.includes(P.email),ph=P.phone&&txt.replace(/\s/g,'').includes(P.phone.replace(/\s/g,''));
+ out.push(em&&ph?['ok','Kontaktuppgifter','E-post och telefon går att läsa ut.']:['warn','Kontaktuppgifter',!P.email||!P.phone?'Lägg till både e-post och telefon.':'E-post eller telefon är dold i den här versionen.']);
+ const heads=v.layout.filter(x=>x.show&&x.key!=='contact').map(x=>(v.titles&&v.titles[x.key])||W[l][x.key]).filter(Boolean),odd=heads.filter(h=>!STD_H.test(h.trim()));
+ out.push(odd.length?['warn','Rubriker',`Mindre vanliga rubriker: ${odd.join(', ')}. Standardord som "Erfarenhet" eller "Utbildning" känns igen säkrast.`]:['ok','Rubriker','Alla rubriker är vanliga ord som system känner igen.']);
+ const pages=pageCount();out.push(pages>2?['warn','Längd',`${pages} sidor. 1–2 sidor är vanligast.`]:['ok','Längd',`${pages} ${pages===1?'sida':'sidor'}.`]);
+ const sz=v.size;out.push(sz<9?['warn','Textstorlek',`${sz} pt är litet. Minst 9 pt läses säkrare.`]:['ok','Textstorlek',`${sz} pt.`]);
+ const nd=D.sections.experience.filter(e=>!v.hide[e.id]&&!e.start).length;out.push(nd?['warn','Datum',`${nd} jobb saknar startdatum.`]:['ok','Datum','Alla jobb har datum.']);
+ const light=Object.entries(v.st||{}).some(([k,o])=>o&&/^#?f{3,6}$/i.test(String(o.color||'').replace('#',''))&&!k.endsWith('@side')&&!(k==='name'||k==='title')&&v.template!=='modern');
+ if(light)out.push(['warn','Vit text','Vit text på vit bakgrund syns inte för en läsare men läses av systemet. Det kan se ut som dolda nyckelord.']);
+ return{txt,out}}
+const STOP=new Set(('och att det som en är på för med av till har den inte om ett vi du kan ska vara eller men från sig så också hos samt under efter mot vid din ditt dina dig oss vår våra vårt deras de detta denna dessa man när där här hur vad vilken vilket vilka alla andra annat mer mest mycket bra god goda gärna även inom genom mellan utan via per hela nya nytt ny våra arbete arbeta arbetar jobba jobbar tjänst tjänsten roll rollen söker sökande ansökan erfarenhet kunskap kunskaper meriterande krav krävs vill tror ser letar hos oss team teamet bolaget företaget företag kollegor möjlighet möjligheter ansvar ansvarar ansvarig del delta stor stort större sätt dag dagar år tid heltid deltid placering start tillträde enligt överenskommelse lön välkommen skicka cv personligt brev senast urval löpande frågor kontakta kommer kommunicerar obehindrat ansvara växande gärna minst goda förmåga vidare utveckla utvecklas trivs trivas hjälpa bidra skapa söka sökes erbjuder erbjuda erbjudande arbetsplats anställning anställningsform omfattning start göteborg stockholm malmö ' +
+ 'the and for with you your our are will have has this that from all any can who what when where how about into more most very good great work working job role team company position apply application experience knowledge skills skill strong ability able include including within across other such well also both their they them must should would could role responsibilities requirements required preferred plus years year based help support new').split(/\s+/));
+function adTerms(ad){const raw=ad.replace(/[•·\u2022]/g,' ');const counts=new Map(),orig=new Map();
+ /* known multi-word terms and tool names stay together */
+ const multi=raw.match(/\b(Power BI|Power Query|Microsoft Dynamics(?: 365)?|Business Central|IFRS ?\d*|K3|K2|SAP(?: [A-Z\/0-9]+)?|Visma(?: \w+)?|Oracle(?: \w+)?|Excel|VBA|SQL|Python|Fortnox|Qlik(?: \w+)?|Tableau|Jeeves|M3|Navision|Hogia|Agresso|Unit4|Workday)\b/g)||[];
+ for(const m of multi){const k=m.toLowerCase();counts.set(k,(counts.get(k)||0)+3);orig.set(k,m)}
+ for(const w of raw.split(/[^A-Za-zÅÄÖåäöÉéÜü0-9\-+#&/]+/)){const t=w.replace(/^[-/]+|[-/]+$/g,'');const k=t.toLowerCase();if(k.length<3||STOP.has(k)||/^\d+$/.test(k))continue;if(multi.some(m=>m.toLowerCase().split(' ').includes(k)&&m.includes(' ')))continue;
+  const bonus=/[A-ZÅÄÖ].*[A-ZÅÄÖ0-9]|^[A-ZÅÄÖ]{2,}/.test(t)?2:1;counts.set(k,(counts.get(k)||0)+bonus);if(!orig.has(k))orig.set(k,t)}
+ return[...counts].filter(([k,c])=>c>1||k.length>=5||multi.some(m=>m.toLowerCase()===k)).sort((a,b)=>b[1]-a[1]).slice(0,40).map(([k])=>orig.get(k))}
+function cvAllText(v){const l=v.lang,S=D.sections,P=D.profile,on=a=>(a||[]).filter(e=>!v.hide[e.id]),tt=x=>tx(x,l)||'';
+ return[tt(P.title),v.summary?tt(v.summary):tt(D.summary),...on(S.experience).flatMap(e=>[tt(e.role),e.org,tt(e.desc)]),...on(S.education).flatMap(e=>[tt(e.degree),e.school,tt(e.desc)]),
+  ...on(S.skills).flatMap(e=>[tt(e.name),tt(e.detail)]),...on(S.languages).map(e=>tt(e.name)),...on(S.certs).flatMap(e=>[tt(e.name),e.issuer]),...on(S.projects).flatMap(e=>[tt(e.name),tt(e.desc),tt(e.linkText)]),...on(S.merits||[]).flatMap(e=>[tt(e.role),tt(e.desc)]),tt(D.interests)].join(' \n ').toLowerCase()}
+function hasTerm(cv,t){const k=t.toLowerCase();if(cv.includes(k))return true;if(k.length>=7){const stem=k.slice(0,Math.max(5,k.length-3));return new RegExp('\\b'+stem.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(cv)}return false}
+function editorApply(){const v=cur(),ad=(UI.ads||{})[v.id]||'';
+ return card('atscheck','Så läser systemen CV:t',`<p class="hint">Rekryteringssystem läser texten i PDF:en, inte bilden. Här ser du ungefär vad de får ut av <b translate="no">${esc(v.name)}</b>.</p><div id="atsbox"></div>`)
+ +card('kw','Nyckelord från annonsen',`<p class="hint">Klistra in annonsen. Du ser vilka ord den använder som saknas i den här versionen. System matchar ofta exakta ord, så använd annonsens egna ord där de stämmer med vad du faktiskt kan.</p>
+  <textarea id="adIn" rows="6" placeholder="Klistra in jobbannonsen här…">${esc(ad)}</textarea><div id="kwres" style="display:grid;gap:10px"></div>`)
+ +card('portal','Portalversion',`<p class="hint">En kopia av den här versionen med en spalt, utan foto, namnteckning och egna rubriker. Säkrast när du söker via ett formulär. Originalet ändras inte.</p><button id="mkPortal" class="pri">Skapa portalversion</button>`)}
+function fillApply(){const box=$('#atsbox');if(!box)return;const v=cur(),{txt,out}=atsChecks(v);
+ box.innerHTML=`<div class="chk2">${out.map(([s,h,t])=>`<div class="ck ${s}"><i>${s==='ok'?'✓':'!'}</i><div><b>${h}</b><span>${esc(t)}</span></div></div>`).join('')}</div>
+  <details class="ptxt"><summary>Visa texten systemet läser</summary><pre translate="no">${esc(txt)}</pre></details>`;fillKw()}
+function fillKw(){const r=$('#kwres');if(!r)return;const v=cur(),ad=(UI.ads||{})[v.id]||'',terms=ad.trim()?adTerms(ad):[],cvt=cvAllText(v),found=terms.filter(t=>hasTerm(cvt,t)),miss=terms.filter(t=>!hasTerm(cvt,t));
+ const pct=terms.length?Math.round(found.length/terms.length*100):0;
+ r.innerHTML=terms.length?`<div class="score"><div class="bar"><i style="width:${pct}%"></i></div><b>${found.length} av ${terms.length}</b><span>ord finns i CV:t</span></div>
+  ${miss.length?`<div class="kwh">Saknas <small>tryck för att lägga till som kompetens</small></div><div class="kwl">${miss.map(t=>`<button class="kwm" data-addskill="${esc(t)}" translate="no">+ ${esc(t)}</button>`).join('')}</div>`:''}
+  ${found.length?`<div class="kwh">Finns redan</div><div class="kwl">${found.map(t=>`<span class="kwf" translate="no">✓ ${esc(t)}</span>`).join('')}</div>`:''}
+  <p class="hint">Lägg bara till sådant du faktiskt kan. Orden är plockade automatiskt och alla är inte viktiga.</p>`:''}
+function makePortal(){const v=cur(),n=JSON.parse(JSON.stringify(v));n.id=uid();n.name=v.name.replace(/ · portal$/,'')+' · portal';n.template='classic';n.photo=false;n.signature=false;n.st={};n.titles={};n.chide=[];n.sideW=undefined;
+ n.dates=v.dates==='cap'?'cap':'month';n.layout=n.layout.map(x=>({...x,col:'main'}));const i=D.variants.indexOf(v);D.variants.splice(i+1,0,n);D.active={kind:'cv',id:n.id};save();renderEditor();
+ toast('Portalversion skapad',esc(n.name),'Ångra',()=>{D.variants=D.variants.filter(x=>x.id!==n.id);D.active={kind:'cv',id:v.id};save();renderEditor()})}
+
 function renderEditor(){ensureActive();const isL=D.active.kind==='letter';
  if(isL)UI.tab='letter';else if(UI.tab==='letter')UI.tab='content';
- $('#side').innerHTML=(isL?'':`<div class="tabs" id="tabs"><button data-tab="content" class="${UI.tab==='content'?'on':''}">Innehåll</button><button data-tab="design" class="${UI.tab==='design'?'on':''}">Utseende</button></div>`)
-  +(isL?editorLetter():UI.tab==='design'?editorDesign():editorContent());
+ $('#side').innerHTML=(isL?'':`<div class="tabs" id="tabs"><button data-tab="content" class="${UI.tab==='content'?'on':''}">Innehåll</button><button data-tab="design" class="${UI.tab==='design'?'on':''}">Utseende</button><button data-tab="apply" class="${UI.tab==='apply'?'on':''}">Ansökan</button></div>`)
+  +(isL?editorLetter():UI.tab==='design'?editorDesign():UI.tab==='apply'?editorApply():editorContent());setTimeout(fillApply,0);
  renderDocSel();renderPaper();
 }
 function renderDocSel(){$('#docSel').innerHTML=`<optgroup label="CV">${D.variants.map(v=>`<option translate="no" value="cv:${v.id}"${D.active.id===v.id?' selected':''}>${esc(v.name||'CV')}</option>`).join('')}</optgroup>${D.letters.length?`<optgroup label="Personliga brev">${D.letters.map(l=>`<option translate="no" value="letter:${l.id}"${D.active.id===l.id?' selected':''}>${esc(l.name||'Brev')}</option>`).join('')}</optgroup>`:''}`}
@@ -824,6 +892,8 @@ $('#side').addEventListener('click',e=>{const t=e.target.closest('button');if(!t
    if(!el){toast(`${KIND[k].n} syns inte i det här CV:t`,k==='photo'?'Lägg till ett foto under Innehåll':k==='sig'?'Lägg till en namnteckning under Innehåll':'');return}
    el.scrollIntoView({block:'center',behavior:'smooth'});const r=el.getBoundingClientRect();openPop(keyFor(el,cur()),Math.min(r.right,innerWidth-340),r.top+Math.min(r.height,40)/2)});return}
  if(t.id==='resetCust'){const old=JSON.parse(JSON.stringify(v.st||{}));v.st={};save();closePop();renderEditor();toast('All anpassning återställd','','Ångra',()=>{v.st=old;save();renderEditor()});return}
+ if(t.dataset.addskill){const w=t.dataset.addskill;D.sections.skills.push({id:uid(),name:w,detail:'',link:'',linkText:'',level:0});save();renderEditor();toast('Tillagd som kompetens',esc(w),'Ångra',()=>{D.sections.skills=D.sections.skills.filter(x=>x.name!==w);save();renderEditor()});return}
+ if(t.id==='mkPortal'){makePortal();return}
  if(t.dataset.tab){UI.tab=t.dataset.tab;saveUI();renderEditor();return}
  if(t.closest('#editLang')){UI.edit=t.dataset.l;saveUI();renderEditor();return}
  if(t.closest('#cvLang')){v.lang=t.dataset.l;save();renderEditor();return}
@@ -854,6 +924,7 @@ $('#side').addEventListener('click',e=>{const t=e.target.closest('button');if(!t
  if(t.id==='dupL'){const L=cur(),c=JSON.parse(JSON.stringify(L));c.id=uid();c.name=L.name+' (kopia)';D.letters.push(c);D.active={kind:'letter',id:c.id};save();renderEditor();return}
  if(t.id==='delL'){const L=cur(),i=D.letters.indexOf(L);D.letters.splice(i,1);D.active={kind:'cv',id:D.variants[0].id};save();renderEditor();toast('Brevet borttaget',esc(L.name),'Ångra',()=>{D.letters.splice(i,0,L);D.active={kind:'letter',id:L.id};save();renderEditor()});return}
 });
+let adT=0;$('#side').addEventListener('input',e=>{if(e.target.id!=='adIn')return;const v=cur();UI.ads=UI.ads||{};UI.ads[v.id]=e.target.value;saveUI();clearTimeout(adT);adT=setTimeout(fillKw,250)});
 $('#side').addEventListener('input',e=>{if(e.target.id==='accPick'){cur().accent=e.target.value;save();renderPaper();$$('.sw button').forEach(b=>b.classList.remove('on'))}});
 $('#photoIn').onchange=async()=>{const f=$('#photoIn').files[0];$('#photoIn').value='';if(!f)return;
  const img=new Image();img.src=URL.createObjectURL(f);await img.decode().catch(()=>{});const s=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=480;
@@ -952,10 +1023,10 @@ const EN={'Innehåll':'Content','Utseende':'Design','Du skriver på':'You are wr
 'PDF fungerar på den vanliga sidan':'PDF works on the normal site','Allt raderat':'Everything deleted','Exemplet är tillbaka':'The example is back','Importerat':'Imported','Kunde inte importera':'Could not import','Det här är ingen CV-fil':'This is not a CV file','Ny version finns':'New version available','Ladda om':'Reload','Du har senaste versionen':'You have the latest version',
 'Kunde inte söka efter uppdateringar':'Could not check for updates','Kontrollera anslutningen':'Check your connection','Kunde inte ladda inloggningen':'Could not load sign-in','Utloggad':'Signed out','Dina dokument finns kvar i den här webbläsaren':'Your documents stay in this browser','Hämtat från ditt konto':'Loaded from your account','Sparat på ditt konto':'Saved to your account',
 'Synkningen misslyckades':'Sync failed','Inloggad':'Signed in','Dina CV:n sparas nu på ditt konto':'Your CVs are now saved to your account','Inloggningen misslyckades':'Sign-in failed','Lägg till ett foto under Innehåll':'Add a photo under Content','Lägg till en namnteckning under Innehåll':'Add a signature under Content',
-'i sidospalten':'in the side column','Anpassa till 1 sida':'Fit to 1 page','Anpassat till 1 sida':'Fitted to 1 page','Fortfarande mer än en sida':'Still more than one page','Det får inte plats på en sida':'It does not fit on one page','Dölj eller korta något under Innehåll':'Hide or shorten something under Content','Tomt = namnet blir länken':'Empty = the name becomes the link','Ordning':'Order','i huvudspalten':'in the main column','Använd samma text på båda språken':'Use the same text in both languages','Inget att ångra':'Nothing to undo','Inget att göra om':'Nothing to redo','Ångrat':'Undone','Gjort om':'Redone','Gör om':'Redo','Dokument':'Document','Spara som PDF':'Save as PDF','Nytt dokument':'New document'};
+'i sidospalten':'in the side column','Ansökan':'Apply','Så läser systemen CV:t':'How screening systems read the CV','Rekryteringssystem läser texten i PDF:en, inte bilden. Här ser du ungefär vad de får ut av':'Recruiting systems read the text in the PDF, not the picture. This is roughly what they get out of','Två spalter':'Two columns','Vissa system läser raderna rakt över sidan och blandar spalterna. Använd en portalversion när du söker via ett formulär.':'Some systems read lines straight across the page and mix the columns. Use a portal version when you apply through a form.','En spalt':'One column','Läses i rätt ordning av alla system.':'Read in the right order by all systems.','E-post och telefon går att läsa ut.':'Email and phone can be read.','Lägg till både e-post och telefon.':'Add both email and phone.','E-post eller telefon är dold i den här versionen.':'Email or phone is hidden in this version.','Alla rubriker är vanliga ord som system känner igen.':'All headings are common words that systems recognise.','Längd':'Length','Alla jobb har datum.':'All jobs have dates.','Vit text':'White text','Vit text på vit bakgrund syns inte för en läsare men läses av systemet. Det kan se ut som dolda nyckelord.':'White text on a white background is invisible to a reader but read by the system. It can look like hidden keywords.','Visa texten systemet läser':'Show the text the system reads','Nyckelord från annonsen':'Keywords from the job ad','Klistra in annonsen. Du ser vilka ord den använder som saknas i den här versionen. System matchar ofta exakta ord, så använd annonsens egna ord där de stämmer med vad du faktiskt kan.':'Paste the ad. You see which of its words are missing in this version. Systems often match exact words, so use the ad’s own words where they match what you can actually do.','Klistra in jobbannonsen här…':'Paste the job ad here…','ord finns i CV:t':'words are in the CV','Saknas':'Missing','tryck för att lägga till som kompetens':'tap to add as a skill','Finns redan':'Already there','Lägg bara till sådant du faktiskt kan. Orden är plockade automatiskt och alla är inte viktiga.':'Only add what you can actually do. The words are picked automatically and not all of them matter.','Portalversion':'Portal version','En kopia av den här versionen med en spalt, utan foto, namnteckning och egna rubriker. Säkrast när du söker via ett formulär. Originalet ändras inte.':'A copy of this version with one column and no photo, signature or custom headings. Safest when you apply through a form. The original is not changed.','Skapa portalversion':'Create portal version','Portalversion skapad':'Portal version created','Tillagd som kompetens':'Added as a skill','Anpassa till 1 sida':'Fit to 1 page','Anpassat till 1 sida':'Fitted to 1 page','Fortfarande mer än en sida':'Still more than one page','Det får inte plats på en sida':'It does not fit on one page','Dölj eller korta något under Innehåll':'Hide or shorten something under Content','Tomt = namnet blir länken':'Empty = the name becomes the link','Ordning':'Order','i huvudspalten':'in the main column','Använd samma text på båda språken':'Use the same text in both languages','Inget att ångra':'Nothing to undo','Inget att göra om':'Nothing to redo','Ångrat':'Undone','Gjort om':'Redone','Gör om':'Redo','Dokument':'Document','Spara som PDF':'Save as PDF','Nytt dokument':'New document'};
 const EN_RX=[[/^Återställ all anpassning \((\d+)\)$/,(m)=>`Reset all customisation (${m[1]})`],[/^Återställ (.+)$/,m=>'Reset '+(EN[m[1][0].toUpperCase()+m[1].slice(1)]||m[1]).toLowerCase()],
  [/^Rubrik för (.+)$/,m=>'Heading for '+(EN[m[1]]||m[1])],[/^Version (.+)$/,m=>'Version '+m[1]],[/^Appfärg (.+)$/,m=>'App colour '+m[1]],[/^Senast synkat (.+)$/,m=>'Last synced '+(m[1]==='aldrig'?'never':m[1])],
- [/^(.+) återställt$/,m=>(EN[m[1]]||m[1])+' reset'],[/^(.+) syns inte i det här CV:t$/,m=>(EN[m[1]]||m[1])+' is not in this CV'],[/^sida (\d+) ↓$/,m=>`page ${m[1]} ↓`],[/^CV:t blir (\d+) sidor$/,m=>`The CV is ${m[1]} pages`],[/^Textstorlek (.+) pt, luft (\d+) %$/,m=>`Text size ${m[1]} pt, spacing ${m[2]} %`],[/^Öppna (.+) och tryck PDF där$/,m=>`Open ${m[1]} and press PDF there`]];
+ [/^(.+) återställt$/,m=>(EN[m[1]]||m[1])+' reset'],[/^(.+) syns inte i det här CV:t$/,m=>(EN[m[1]]||m[1])+' is not in this CV'],[/^sida (\d+) ↓$/,m=>`page ${m[1]} ↓`],[/^(\d+) av (\d+)$/,m=>`${m[1]} of ${m[2]}`],[/^Mindre vanliga rubriker: (.+)\. Standardord som "Erfarenhet" eller "Utbildning" känns igen säkrast\.$/,m=>`Less common headings: ${m[1]}. Standard words like "Experience" or "Education" are recognised most reliably.`],[/^(\d+) sidor?\.$/,m=>`${m[1]} page${m[1]==='1'?'':'s'}.`],[/^(\d+) sidor\. 1–2 sidor är vanligast\.$/,m=>`${m[1]} pages. 1–2 pages is most common.`],[/^(.+) pt är litet\. Minst 9 pt läses säkrare\.$/,m=>`${m[1]} pt is small. At least 9 pt is read more reliably.`],[/^(\d+) jobb saknar startdatum\.$/,m=>`${m[1]} jobs have no start date.`],[/^CV:t blir (\d+) sidor$/,m=>`The CV is ${m[1]} pages`],[/^Textstorlek (.+) pt, luft (\d+) %$/,m=>`Text size ${m[1]} pt, spacing ${m[2]} %`],[/^Öppna (.+) och tryck PDF där$/,m=>`Open ${m[1]} and press PDF there`]];
 function trUI(s){const t=s.trim();if(!t)return s;let r=EN[t];if(r==null)for(const[rx,f]of EN_RX){const m=t.match(rx);if(m){r=f(m);break}}return r==null?s:s.replace(t,r)}
 const SKIP='#sheet .cv,[translate=no],textarea,script,style,option.ud';
 function i18nNode(n){const en=S.ui==='en';
