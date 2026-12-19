@@ -214,6 +214,11 @@ main.ws{position:relative;display:grid;grid-template-columns:minmax(380px,500px)
 .cv.minimal{padding:17mm 20mm}
 .cv.minimal .head{text-align:center;margin-bottom:2mm}
 .cv.minimal .head .pic{display:block;margin:0 auto 5mm}
+.cv .head.hp{display:flex;gap:7mm;align-items:center;text-align:left}
+.cv .head.hp .hx{flex:1;min-width:0}
+.cv .head.hp .pic{margin:0}
+.cv .head.hp .cl{justify-content:flex-start;text-align:left}
+.cv.modern .head.hp .pic{width:30mm;height:30mm}
 .cv.minimal h1{font-weight:400;letter-spacing:.06em;font-size:2.2em}
 .cv.minimal .cl{display:flex;justify-content:center;flex-wrap:wrap;gap:.2em 1.1em;margin-top:.7em;font-size:.9em;color:#55555f}
 .cv.minimal h2{justify-content:center;color:#24242a}.cv.minimal h2::after{display:none}
@@ -397,7 +402,7 @@ main.ws{position:relative;display:grid;grid-template-columns:minmax(380px,500px)
 <input type="file" id="importIn" accept=".json,application/json" hidden>
 
 <script>
-const APP_VERSION='1.7.2',APP_DATE='2026-12-19 14:55:00';
+const APP_VERSION='1.7.3',APP_DATE='2026-12-19 15:20:00';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -512,6 +517,9 @@ function cvStyle(v){return`--c:${v.accent};--fs:${v.size}pt;--gap:${v.spacing};-
 const SIDEW={modern:68,studio:70.9};
 const PXMM=96/25.4;
 const grip=()=>'<i class="grip" data-grip title="Dra för att flytta" aria-hidden="true"></i>';
+/* where the photo sits: Modern 'left' = in the coloured side column, 'right' = beside the name; Studio keeps its own corner */
+function photoSide(v){const d=v.template==='minimal'?'center':v.template==='studio'?'right':'left';return pposOpts(v).some(o=>o[0]===v.photoPos)?v.photoPos:d}
+function pposOpts(v){const o=CT.ppos.o;return v.template==='studio'?[]:v.template==='minimal'?o:o.filter(x=>x[0]!=='center')}
 function photoHTML(v){return v.photo&&D.profile.photo?`<img class="pic ${v.photoShape}" data-el="photo" data-src="photo" src="${D.profile.photo}" alt="">`:''}
 const CI={mail:'<svg viewBox="0 0 24 24"><path d="M2 5h20v14H2zm2 2v.5l8 5 8-5V7zm0 2.9V17h16V9.9l-8 5z"/></svg>',tel:'<svg viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>',pin:'<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>',in:'<svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zm4.3 7.2H5.2V18h2.1zM6.2 6a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM18.8 13.3c0-2.2-1.2-3.3-2.9-3.3-1.3 0-1.9.7-2.2 1.2v-1h-2.1V18h2.1v-4.2c0-1.1.4-1.8 1.4-1.8s1.5.8 1.5 1.8V18h2.2z"/></svg>',web:'<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-3a15 15 0 0 0-1.3-3.6A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4zM4.3 14a8 8 0 0 1 0-4h3.4a16 16 0 0 0 0 4zm.8 2h3a15 15 0 0 0 1.3 3.6A8 8 0 0 1 5.1 16zm3-8h-3a8 8 0 0 1 4.3-3.6C8.8 5.5 8.4 6.7 8.1 8zM12 20c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.8-1.9 4zm2.3-6H9.7a14 14 0 0 1 0-4h4.6a14 14 0 0 1 0 4zm.3 5.6c.6-1.1 1-2.3 1.3-3.6h3a8 8 0 0 1-4.3 3.6zm1.7-5.6a16 16 0 0 0 0-4h3.4a8 8 0 0 1 0 4z"/></svg>',cal:'<svg viewBox="0 0 24 24"><path d="M7 2h2v2h6V2h2v2h3v18H4V4h3zm-1 8v10h12V10z"/></svg>'};
 /* contact rows in the order chosen for this CV version (or the template's own order) */
@@ -539,10 +547,11 @@ function renderStudio(v){const l=v.lang,P=D.profile,vis=v.layout.filter(x=>x.sho
 function renderCV(v){
  RZONE='';if(v.template==='studio')return renderStudio(v);
  const l=v.lang,P=D.profile,name=esc([P.first,P.last].filter(Boolean).join(' ')),title=esc(tx(P.title,l)),vis=v.layout.filter(x=>x.show);
- const head=`<div class="head">${v.template==='classic'?photoHTML(v):''}<div class="hx">${v.template==='minimal'?photoHTML(v):''}<h1 data-el="name" data-src="profile.first">${name}</h1>${title?`<div class="sub" data-el="title" data-src="profile.title">${title}</div>`:''}${v.template!=='modern'?contactLine(v):''}</div></div>`;
+ const ps=photoSide(v),ph=photoHTML(v),inHead=ph&&(ps==='right'||(ps==='left'&&v.template!=='modern'));
+ const head=`<div class="head${inHead?' hp':''}">${ps==='left'&&v.template!=='modern'?ph:''}<div class="hx">${ps==='center'?ph:''}<h1 data-el="name" data-src="profile.first">${name}</h1>${title?`<div class="sub" data-el="title" data-src="profile.title">${title}</div>`:''}${v.template!=='modern'?contactLine(v):''}</div>${ps==='right'?ph:''}</div>`;
  if(v.template==='modern'){
   const sx=x=>{const h=sectionHTML(x.key,v,l);return h?`<div class="sx" data-sec="${x.key}">${grip()}${h}</div>`:''};RZONE='side';const side=vis.filter(x=>x.col==='side').map(sx).join('');RZONE='main';const main=vis.filter(x=>x.col!=='side').map(sx).join('');RZONE='';
-  return`<div class="cv modern" ${cvAttr(v)}><div class="sb" data-el="card" data-col="side">${photoHTML(v)}${side}</div><div class="mn" data-col="main">${head}${main}${sigHTML(v)}</div></div>`}
+  return`<div class="cv modern" ${cvAttr(v)}><div class="sb" data-el="card" data-col="side">${ps==='left'?ph:''}${side}</div><div class="mn" data-col="main">${head}${main}${sigHTML(v)}</div></div>`}
  // one column: the contact details live in the header line; short sidebar-type sections sit two by two
  const body=[];let pair=[];
  const flush=()=>{if(pair.length===1)body.push(pair[0]);else if(pair.length)body.push(`<div class="two"><div>${pair[0]}</div><div>${pair[1]}</div></div>`);pair=[]};
@@ -604,7 +613,7 @@ const KIND={
  skill:{n:'Kompetenser och språk',all:'Alla namn på kompetenser och språk',c:['size','weight','color','gap2']},
  skilld:{n:'Detaljer och nivåer',all:'Raden under en kompetens, språknivåer',c:['size','weight','italic','color']},
  link:{n:'Länkar',all:'Alla länkar',c:['color','weight','under']},
- photo:{n:'Foto',all:'Ditt foto',c:['show','psize','shape','pborder','x','y']},
+ photo:{n:'Foto',all:'Ditt foto',c:['show','ppos','psize','shape','pborder','x','y']},
  card:{n:'Sidopanel',all:'Den färgade eller grå spalten',c:['bg','fg','width','radius']},
  sig:{n:'Namnteckning',all:'Din namnteckning',c:['swidth','x','y']}};
 const COLORS=['var(--c)','#111114','#3b3b40','#6b6b73','#9a9aa2','#ffffff'],BGS=['var(--c)','#f4f4f5','#eef2f7','#1f2430','#ffffff','transparent'];
@@ -628,6 +637,7 @@ const CT={
  gap2:{l:'Avstånd mellan rader',t:'range',min:0,max:8,step:.25,f:mmF},
  under:{l:'Understrykning',t:'seg',o:[['none','Nej'],['underline','Ja']]},
  show:{l:'Visa foto',t:'seg',o:[['1','Ja'],['0','Nej']],v:'photo'},
+ ppos:{l:'Placering',t:'seg',o:[['left','Vänster'],['center','Mitten'],['right','Höger']],v:'photoPos'},
  psize:{l:'Storlek',t:'range',min:16,max:70,step:.5,f:mmF},
  shape:{l:'Form',t:'seg',o:[['round','Rund'],['blob','Oval'],['square','Rundade hörn']],v:'photoShape'},
  pborder:{l:'Kant',t:'seg',o:[['none','Ingen'],['white','Vit'],['accent','Färg']]},
@@ -682,7 +692,7 @@ function keyFor(el,v){const b=el.dataset.el;if(!SIDEW[v.template]||!ZK.has(b))re
 function els(k){const b=baseK(k),z=zoneK(k);if(b==='page')return $$('#sheet .cv');return $$(`#sheet [data-el="${b}"]`).filter(e=>!z||(z==='side')===inCard(e))}
 const stOf=(v,k)=>((v.st=v.st||{})[k]=v.st[k]||{});
 /* starting values for the controls come from what is on the paper right now */
-function curVal(v,k,c){const C=CT[c];if(C.v){const x=v[C.v];return c==='show'?(x?'1':'0'):c==='width'?(x||SIDEW[v.template]||68):x}
+function curVal(v,k,c){const C=CT[c];if(C.v){const x=v[C.v];return c==='ppos'?photoSide(v):c==='show'?(x?'1':'0'):c==='width'?(x||SIDEW[v.template]||68):x}
  const o=(v.st&&v.st[k])||{};if(o[c]!=null&&o[c]!=='')return o[c];
  const el=els(k)[0];if(!el)return C.t==='range'?C.min:'';const cs=getComputedStyle(el),base=parseFloat(getComputedStyle($('#sheet .cv')).fontSize);
  const pick={size:()=>parseFloat(cs.fontSize)/base,weight:()=>String(Math.round(+cs.fontWeight/100)*100).replace('500','400').replace('800','700').replace('900','700'),caps:()=>cs.textTransform==='uppercase'?'uppercase':'none',
@@ -695,7 +705,7 @@ function curVal(v,k,c){const C=CT[c];if(C.v){const x=v[C.v];return c==='show'?(x
  const r=pick[c]?pick[c]():'';return typeof r==='number'?Math.round(r/(C.step||.01))*(C.step||.01):r}
 function ctlHTML(v,k,c){const C=CT[c],val=curVal(v,k,c),id=`${k}.${c}`,set=(v.st&&v.st[k]&&v.st[k][c]!=null&&v.st[k][c]!=='')||(C.v&&c!=='show'&&c!=='shape'&&c!=='width'?false:false);
  if(C.t==='range')return`<label class="pr"><span>${C.l}<em>${C.f?C.f(+val,v):val}</em></span><input type="range" data-c="${id}" min="${C.min}" max="${C.max}" step="${C.step}" value="${val}"></label>`;
- if(C.t==='seg')return`<div class="pr"><span>${C.l}</span><div class="sg" style="--n:${C.o.length>4?3:C.o.length}">${C.o.map(([x,n])=>`<button data-c="${id}" data-val="${x}" class="${String(val)===x?'on':''}">${n}</button>`).join('')}</div></div>`;
+ if(C.t==='seg'){const O=c==='ppos'?pposOpts(v):C.o;return`<div class="pr"><span>${C.l}</span><div class="sg" style="--n:${O.length>4?3:O.length}">${O.map(([x,n])=>`<button data-c="${id}" data-val="${x}" class="${String(val)===x?'on':''}">${n}</button>`).join('')}</div></div>`}
  if(C.t==='order'){const hide=(v.chide||[]).concat(v.showBirth?[]:['birth']),P=D.profile,o=corderAll(v),has={email:P.email,phone:P.phone,address:P.address||P.city,linkedin:P.linkedin,website:P.website,birth:P.birth,license:tx(P.license,v.lang)};
   return`<div class="pr"><span>${C.l}</span><div class="ord">${o.filter(k=>has[k]).map((k,i,a)=>`<div class="or${hide.includes(k)?' off':''}"><b>${CLABEL[k]}</b><button class="ic" data-cmv="${k}:-1" ${i?'':'disabled'} aria-label="Upp">${ICON.up}</button><button class="ic" data-cmv="${k}:1" ${i<a.length-1?'':'disabled'} aria-label="Ned">${ICON.down}</button><button class="ic" data-chide="${k}" aria-label="${hide.includes(k)?'Visa':'Dölj'}">${hide.includes(k)?ICON.eyeoff:ICON.eye}</button></div>`).join('')}</div></div>`}
  if(C.t==='font')return`<label class="pr"><span>${C.l}</span><select data-c="${id}">${C.nodef?'':`<option value="">Mallens standard</option>`}${FONTS.map(f=>`<option${val===f?' selected':''} style="font-family:'${f}'">${f}</option>`).join('')}</select></label>`;
@@ -708,17 +718,17 @@ function openPop(k,x,y,href){const v=cur(),b=baseK(k),z=zoneK(k);if(!v||D.active
  closePop(true);const p=document.createElement('div');p.id='pop';p.setAttribute('role','dialog');p.setAttribute('aria-label',K.n);p.dataset.k=k;
  const has=v.st&&v.st[k]&&Object.keys(v.st[k]).length;
  p.innerHTML=`<div class="pt"><div><b>${K.n}</b><small><span>${K.all}</span>${z?`<span> · </span><span>${z==='side'?'i sidospalten':'i huvudspalten'}</span>`:''}</small></div>${href?`<button id="popLink" title="Öppna länken">Öppna länk</button>`:''}<button class="x" id="popX" aria-label="Stäng"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="pb2">${K.c.filter(c=>!(z&&CT[c].v)).map(c=>ctlHTML(v,k,c)).join('')}</div><div class="pf"><button id="popReset"${has?'':' disabled'}>Återställ ${K.n.toLowerCase()}</button></div>`;
+  <div class="pb2">${K.c.filter(c=>!(z&&CT[c].v)&&!(c==='ppos'&&!pposOpts(v).length)).map(c=>ctlHTML(v,k,c)).join('')}</div><div class="pf"><button id="popReset"${has?'':' disabled'}>Återställ ${K.n.toLowerCase()}</button></div>`;
  document.body.append(p);POP={k,href};if(href)p.querySelector('#popLink').onclick=()=>{window.open(href,'_blank','noopener')};
  if(innerWidth>900){const w=p.offsetWidth,h=p.offsetHeight;let L=x+16,T=y-40;if(L+w>innerWidth-12)L=x-w-16;if(L<12)L=12;if(T+h>innerHeight-12)T=innerHeight-h-12;if(T<70)T=70;p.style.left=L+'px';p.style.top=T+'px'}
  selKind(k);popEvents(p)}
 function closePop(keepSel){$('#pop')?.remove();POP=null;if(!keepSel)selKind(null)}
 function setCust(k,c,val,live){const v=cur(),C=CT[c];
- if(C.v){v[C.v]=c==='show'?val==='1':(C.t==='range'?+val:val);if(c==='width')v.sideW=+val}
+ if(C.v){v[C.v]=c==='show'?val==='1':(C.t==='range'?+val:val);if(c==='width')v.sideW=+val;if(c==='ppos'&&UI.tab==='design'){const sel=$('#side select[data-k$=".photoPos"]');if(sel)sel.value=val}}
  else{const o=stOf(v,k);if(val===''||val==null)delete o[c];else o[c]=C.t==='range'?+val:val;if(!Object.keys(o).length)delete v.st[k]}
  save();renderPaper();selKind(k);
  if(!live)refreshPop()}
-function refreshPop(){if(!POP)return;const p=$('#pop'),b=p.querySelector('.pb2'),top=b.scrollTop,v=cur(),k=POP.k;b.innerHTML=KIND[baseK(k)].c.filter(c=>!(zoneK(k)&&CT[c].v)).map(c=>ctlHTML(v,k,c)).join('');b.scrollTop=top;
+function refreshPop(){if(!POP)return;const p=$('#pop'),b=p.querySelector('.pb2'),top=b.scrollTop,v=cur(),k=POP.k;b.innerHTML=KIND[baseK(k)].c.filter(c=>!(zoneK(k)&&CT[c].v)&&!(c==='ppos'&&!pposOpts(v).length)).map(c=>ctlHTML(v,k,c)).join('');b.scrollTop=top;
  const has=v.st&&v.st[k]&&Object.keys(v.st[k]).length;p.querySelector('#popReset').disabled=!has}
 function popEvents(p){
  p.addEventListener('input',e=>{const t=e.target,c=t.dataset.c;if(!c)return;const[k,n]=c.split('.');setCust(k,n,t.value,t.type==='range');
@@ -840,7 +850,7 @@ function editorDesign(){const v=cur();const two=v.template==='modern'||v.templat
   <label class="f"><span>Datum</span><select data-k="variants.#${v.id}.dates"><option value="month"${v.dates==='month'?' selected':''}>maj 2023</option><option value="num"${v.dates==='num'?' selected':''}>2023-05</option><option value="cap"${v.dates==='cap'?' selected':''}>Maj 2023 - Idag</option><option value="year"${v.dates==='year'?' selected':''}>2023</option></select></label>
   <label class="f"><span>Beskrivningar</span><select data-k="variants.#${v.id}.desc"><option value="bullets"${v.desc!=='para'?' selected':''}>Punktlista</option><option value="para"${v.desc==='para'?' selected':''}>Stycken</option></select></label>
   <label class="chk"><input type="checkbox" data-k="variants.#${v.id}.photo" ${v.photo?'checked':''}> Visa foto</label>
-  ${v.photo?`<label class="f"><span>Fotoform</span><select data-k="variants.#${v.id}.photoShape"><option value="round"${v.photoShape==='round'?' selected':''}>Rund</option><option value="square"${v.photoShape==='square'?' selected':''}>Rundade hörn</option><option value="blob"${v.photoShape==='blob'?' selected':''}>Mjuk oval</option></select></label>`:''}
+  ${v.photo?`<label class="f"><span>Fotoform</span><select data-k="variants.#${v.id}.photoShape"><option value="round"${v.photoShape==='round'?' selected':''}>Rund</option><option value="square"${v.photoShape==='square'?' selected':''}>Rundade hörn</option><option value="blob"${v.photoShape==='blob'?' selected':''}>Mjuk oval</option></select></label>${pposOpts(v).length?`<label class="f"><span>Placering av foto</span><select data-k="variants.#${v.id}.photoPos">${pposOpts(v).map(([x,n])=>`<option value="${x}"${photoSide(v)===x?' selected':''}>${n}</option>`).join('')}</select></label>`:''}`:''}
   <label class="chk"><input type="checkbox" data-k="variants.#${v.id}.showBirth" ${v.showBirth?'checked':''}> Visa födelsedatum</label>
   <label class="chk"><input type="checkbox" data-k="variants.#${v.id}.signature" ${v.signature?'checked':''}${D.profile.signature?'':' disabled'}> Visa namnteckning${D.profile.signature?'':' <span class="muted">(lägg till den under Personuppgifter)</span>'}</label>`)
  +card('layout','Delar och ordning',`<p class="hint">Skriv en egen rubrik i fältet, flytta delarna upp och ned, dölj dem, och välj ${two?'om de ska ligga i huvudspalten eller sidospalten':'om de ska ta hela bredden eller ligga två och två'}.</p><div class="lay">${v.layout.map((x,i)=>`<div class="lrow${x.show?'':' off'}"><input translate="no" class="lname" data-k="variants.#${v.id}.titles.${x.key}" data-lang="${v.lang}" value="${esc(ttl(v,x.key,v.lang))}" placeholder="${esc(W[v.lang][x.key]||LABEL[x.key])}" aria-label="Rubrik för ${LABEL[x.key]}">
@@ -1075,7 +1085,7 @@ const EN={'Innehåll':'Content','Utseende':'Design','Du skriver på':'You are wr
 'Beskrivningar':'Descriptions','Punktlista':'Bullet list','Stycken':'Paragraphs','Visa foto':'Show photo','Fotoform':'Photo shape','Rund':'Round','Rundade hörn':'Rounded corners','Mjuk oval':'Soft oval','Visa födelsedatum':'Show date of birth','Visa namnteckning':'Show signature','(lägg till den under Personuppgifter)':'(add it under Personal details)',
 'Delar och ordning':'Sections and order','Skriv en egen rubrik i fältet, flytta delarna upp och ned, dölj dem, och välj om de ska ligga i huvudspalten eller sidospalten.':'Type your own heading in the field, move sections up and down, hide them, and choose the main or side column.',
 'Skriv en egen rubrik i fältet, flytta delarna upp och ned, dölj dem, och välj om de ska ta hela bredden eller ligga två och två.':'Type your own heading in the field, move sections up and down, hide them, and choose full width or two side by side.',
-'Sida':'Side','Huvud':'Main','Hel':'Full','Halv':'Half','Placering':'Placement','Upp':'Up','Ned':'Down','Kontakt':'Contact',
+'Sida':'Side','Huvud':'Main','Hel':'Full','Halv':'Half','Placering':'Placement','Höger':'Right','Mitten':'Centre','Placering av foto':'Photo position','Upp':'Up','Ned':'Down','Kontakt':'Contact',
 'Enskilda jobb, utbildningar och kompetenser döljer du i just detta CV med ögat på posten under Innehåll.':'To hide a single job, education or skill in this CV only, use the eye on the entry under Content.',
 'Färgaccent':'Accent colour','Typsnitt för brödtext':'Body font','Grundstorlek':'Base size','Sidomarginal':'Side margin','Toppmarginal':'Top margin','Stäng':'Close','Mallens standard':"Template default",'Storlek':'Size','Tjocklek':'Weight','Tunn':'Light','Normal':'Regular','Halvfet':'Semibold','Fet':'Bold',
 'Bokstäver':'Letters','Teckenavstånd':'Letter spacing','Avstånd under':'Space below','Avstånd ovanför':'Space above','Standard':'Default',"CV:ts färg":"The CV's colour",'Radavstånd':'Line height','Rubrikstil':'Heading style','Ren':'Plain','Linje':'Line','Under':'Underline','Stapel':'Bar','Prick':'Dot','Platta':'Fill',
