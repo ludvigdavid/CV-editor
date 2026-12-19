@@ -282,8 +282,9 @@ main.ws{position:relative;display:grid;grid-template-columns:minmax(380px,500px)
 .cv.letter .lband h1{font-size:2.1em}
 .cv.letter .lband .sub{color:#fff;opacity:.9}
 .cv.letter .lband .cl{display:flex;flex-wrap:wrap;gap:.2em 1.2em;margin-top:.8em;font-size:.92em;color:rgba(255,255,255,.92)}
-.cv.letter .lband a{color:inherit}
-.cv.letter .lband .pic{width:30mm;height:30mm;border:3px solid rgba(255,255,255,.6)}
+.cv.letter .lband a,.cv.letter .lband .cl,.cv.letter .lband .cl *{color:rgba(255,255,255,.92)!important;text-decoration:none!important}
+.cv.letter .lband .cl{justify-content:flex-start;text-align:left}
+.cv.letter .lband .pic{width:30mm;height:30mm}
 .cv.letter.lt-modern .lbody{padding:0 20mm}
 .cv.letter.studio .head .pic{width:38mm;height:39mm}
 .cv.letter.studio h1,.cv.letter.studio .sub{padding-right:40mm}
@@ -428,7 +429,7 @@ main.ws{position:relative;display:grid;grid-template-columns:minmax(380px,500px)
 <input type="file" id="importIn" accept=".json,application/json" hidden>
 
 <script>
-const APP_VERSION='1.9.0',APP_DATE='2026-12-19 16:45:00';
+const APP_VERSION='1.9.1',APP_DATE='2026-12-19 16:55:00';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
