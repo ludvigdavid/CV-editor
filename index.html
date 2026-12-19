@@ -57,7 +57,7 @@ header.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:
 @media(max-width:760px){.logo{display:none}header.top{padding:8px 10px}.dd{max-width:none}#printBtn .lbl{display:none}}
 
 /* workspace */
-main.ws{display:grid;grid-template-columns:minmax(380px,500px) 1fr;height:calc(100vh - 61px);height:calc(100dvh - 61px)}
+main.ws{position:relative;display:grid;grid-template-columns:minmax(380px,500px) 1fr;height:calc(100vh - 61px);height:calc(100dvh - 61px)}
 .side{border-right:1px solid var(--line);overflow:auto;padding:14px 16px 80px}
 .stage{background:var(--desk);overflow:auto;padding:28px;position:relative}
 .tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px}
@@ -68,7 +68,8 @@ main.ws{display:grid;grid-template-columns:minmax(380px,500px) 1fr;height:calc(1
  main.ws{display:block;height:auto}
  .side{border:0;padding:12px 12px 90px}
  .stage{padding:14px 10px 90px;min-height:calc(100dvh - 120px)}
- main.ws[data-m=edit] .stage,main.ws[data-m=prev] .side{display:none}
+ main.ws[data-m=edit] .stage,main.ws[data-m=prev] .side,main.ws[data-m=edit] .zoombar{display:none}
+ .zoombar{position:fixed;right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 64px)}
  .mtabs{display:flex;position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:40;margin:0;box-shadow:0 8px 30px rgba(0,0,0,.25)}
 }
 
@@ -150,7 +151,11 @@ main.ws{display:grid;grid-template-columns:minmax(380px,500px) 1fr;height:calc(1
 .rng output{font-size:13px;color:var(--muted);min-width:44px;text-align:right}
 
 /* paper */
-.paperwrap{margin:0 auto;transform-origin:top left}
+.paperwrap{margin:0 auto;overflow:hidden}
+#sheet{transform-origin:top left}
+.zoombar{position:absolute;right:18px;bottom:18px;z-index:7;display:flex;align-items:center;gap:2px;padding:4px;border-radius:12px;background:var(--bg);border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.zoombar button{min-height:34px;height:34px;min-width:34px;padding:0 8px;border:0;background:none;border-radius:8px;font-weight:600;font-size:15px;display:grid;place-items:center}
+.zoombar button:hover{background:var(--card)}.zoombar #zPct{min-width:62px;font-size:13px;font-variant-numeric:tabular-nums}.zoombar button.on{color:var(--acc)}
 .sheet{width:210mm;min-height:297mm;background:#fff;color:#1d1d22;box-shadow:0 8px 40px rgba(0,0,0,.18);position:relative;
  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(297mm - 1px),rgba(214,51,74,.35) calc(297mm - 1px),rgba(214,51,74,.35) 297mm)}
 .pgnote{position:absolute;left:0;right:0;height:0;border-top:1.5px dashed rgba(214,51,74,.75);pointer-events:none;z-index:5}
@@ -361,7 +366,9 @@ main.ws{display:grid;grid-template-columns:minmax(380px,500px) 1fr;height:calc(1
  header.top,.side,.mtabs,#toasts,#panel,#scrim{display:none!important}
  main.ws{display:block!important;height:auto!important}
  .stage{padding:0!important;background:#fff!important;overflow:visible!important;display:block!important}
- .paperwrap{transform:none!important;width:auto!important;height:auto!important;margin:0!important}
+ .paperwrap{transform:none!important;width:auto!important;height:auto!important;margin:0!important;overflow:visible!important}
+ #sheet{transform:none!important}
+ .zoombar{display:none!important}
  .sheet{box-shadow:none!important;background-image:none!important}
  .pgnote,#fitbar,#pop,.dragchip{display:none!important}
  html,body{margin:0!important;padding:0!important}
@@ -382,7 +389,7 @@ main.ws{display:grid;grid-template-columns:minmax(380px,500px) 1fr;height:calc(1
 </header>
 <main class="ws" id="ws" data-m="edit">
  <aside class="side" id="side"></aside>
- <section class="stage" id="stage"><div class="paperwrap" id="pw"><div class="sheet" id="sheet"></div></div><div id="fitbar" hidden><span id="fitTxt"></span><button id="fitBtn">Anpassa till 1 sida</button></div></section>
+ <section class="stage" id="stage"><div class="paperwrap" id="pw"><div class="sheet" id="sheet"></div></div><div id="fitbar" hidden><span id="fitTxt"></span><button id="fitBtn">Anpassa till 1 sida</button></div></section><div class="zoombar" id="zoombar" role="toolbar" aria-label="Zoom"><button data-z="-" aria-label="Zooma ut" title="Zooma ut">−</button><button data-z="fit" id="zPct" title="Anpassa till bredden">100 %</button><button data-z="+" aria-label="Zooma in" title="Zooma in">+</button><button data-z="page" id="zPage" title="Visa hela sidan"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button></div>
  <div class="tabs mtabs" id="mtabs"><button data-m="edit" class="on">Redigera</button><button data-m="prev">Förhandsvisning</button></div>
 </main>
 <div id="toasts"></div>
@@ -390,7 +397,7 @@ main.ws{display:grid;grid-template-columns:minmax(380px,500px) 1fr;height:calc(1
 <input type="file" id="importIn" accept=".json,application/json" hidden>
 
 <script>
-const APP_VERSION='1.6.1',APP_DATE='2026-12-19 09:47:51';
+const APP_VERSION='1.7.0',APP_DATE='2026-12-19 11:17:01';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -560,9 +567,15 @@ function renderPaper(){const d=cur();if(!d)return;const sv=D.active.kind==='lett
 /* scale the A4 sheet to the space available and mark where pages break */
 /* one-line items (e-mail, links) that are too wide get a smaller font instead of breaking mid-word */
 function fitText(){for(const e of $$('#sheet .fit')){e.style.fontSize='';const box=e.parentElement.clientWidth;let k=1;while(e.scrollWidth>box&&k>.62){k-=.04;e.style.fontSize=k+'em'}}}
+/* zoom: 'fit' = page fills the width, 'page' = whole page visible, or a number */
 function fitPaper(){fitText();const st=$('#stage'),pw=$('#pw'),sh=$('#sheet');if(!st.offsetWidth)return;
- const avail=st.clientWidth-(innerWidth<=900?20:56),w=sh.offsetWidth,k=Math.min(1,avail/w);
- pw.style.transform=`scale(${k})`;pw.style.width=w+'px';pw.style.height=sh.offsetHeight*k+'px';pw.style.marginLeft=Math.max(0,(st.clientWidth-w*k)/2-(innerWidth<=900?10:28))+'px';
+ const mob=innerWidth<=900,cs=getComputedStyle(st),padX=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight),padY=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom);
+ const w=sh.offsetWidth,h=sh.offsetHeight,fitW=Math.min(1.5,(st.clientWidth-padX)/w),fitP=Math.min(fitW,(mob?innerHeight-200:st.clientHeight-padY)/h);
+ const z=UI.zoom||'fit',k=z==='fit'?fitW:z==='page'?fitP:Math.max(.25,Math.min(3,+z));
+ sh.style.transform=`scale(${k})`;pw.style.transform='';pw.style.width=w*k+'px';pw.style.height=h*k+'px';
+ /* centre the page vertically when it is shorter than the view, so the space is not all below it */
+ pw.style.marginTop=!mob&&h*k<st.clientHeight-padY?Math.floor((st.clientHeight-padY-h*k)/2)+'px':'0';pw.style.marginLeft=pw.style.marginRight='auto';
+ if($('#zPct')){$('#zPct').textContent=Math.round(k*100)+' %';$('#zPct').classList.toggle('on',z==='fit');$('#zPage').classList.toggle('on',z==='page')}
  sh.querySelectorAll('.pgnote').forEach(n=>n.remove());const pageH=sh.offsetWidth*297/210,pages=pageCount();
  for(let i=1;i<pages;i++){const n=document.createElement('div');n.className='pgnote';n.style.top=(i*pageH)+'px';n.innerHTML=`<span>sida ${i+1} ↓</span>`;sh.append(n)}
  const fb=$('#fitbar');fb.hidden=pages<2||D.active.kind!=='cv';if(!fb.hidden)$('#fitTxt').textContent=`CV:t blir ${pages} sidor`}
@@ -983,9 +996,22 @@ $('#newBtn').onclick=()=>openPanel('Nytt dokument',`<p class="muted" style="marg
 $('#printBtn').onclick=()=>{if(window.self!==window.top){toast('PDF fungerar på den vanliga sidan','Öppna ludvigdavid.github.io/CV-editor och tryck PDF där');return}if(innerWidth<=900)setM('prev');setTimeout(()=>window.print(),120)};
 function setM(m){$('#ws').dataset.m=m;$$('#mtabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));if(m==='prev')fitPaper();scrollTo(0,0)}
 $('#mtabs').onclick=e=>{const b=e.target.closest('button');if(b)setM(b.dataset.m)};
-addEventListener('beforeprint',()=>{$('#pw').dataset.t=$('#pw').style.transform;$('#pw').style.transform='none';$('#sheet').classList.toggle('one',natH()<=297.4)});
+addEventListener('beforeprint',()=>{$('#sheet').classList.toggle('one',natH()<=297.4)});
 addEventListener('afterprint',()=>{$('#sheet').classList.remove('one');fitPaper()});
 $('#fitBtn').onclick=fitOne;
+/* zoom buttons, Ctrl/Cmd + scroll wheel, and pinch on touch screens */
+const ZSTEPS=[.5,.67,.75,.9,1,1.1,1.25,1.5,1.75,2,2.5,3];
+function curK(){const sh=$('#sheet');return sh.getBoundingClientRect().width/sh.offsetWidth||1}
+function setZoom(z,anchor){const st=$('#stage'),k0=curK(),r=st.getBoundingClientRect(),ax=anchor?anchor.x-r.left:st.clientWidth/2,ay=anchor?anchor.y-r.top:st.clientHeight/2,sx=st.scrollLeft+ax,sy=st.scrollTop+ay;
+ UI.zoom=z;saveUI();fitPaper();const f=curK()/k0;st.scrollLeft=sx*f-ax;st.scrollTop=sy*f-ay}
+$('#zoombar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const z=b.dataset.z,k=curK();
+ if(z==='+')setZoom(ZSTEPS.find(x=>x>k+.01)||3);else if(z==='-')setZoom([...ZSTEPS].reverse().find(x=>x<k-.01)||.5);else setZoom(z)});
+$('#stage').addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();setZoom(Math.max(.25,Math.min(3,curK()*Math.exp(-e.deltaY*.0025))),{x:e.clientX,y:e.clientY})},{passive:false});
+{const pts=new Map();let d0=0,k0=1;
+ $('#stage').addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;pts.set(e.pointerId,e);if(pts.size===2){const[a,b]=[...pts.values()];d0=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);k0=curK()}});
+ $('#stage').addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,e);if(pts.size===2&&d0){const[a,b]=[...pts.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);setZoom(Math.max(.25,Math.min(3,k0*d/d0)),{x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2})}});
+ const end=e=>{pts.delete(e.pointerId);if(pts.size<2)d0=0};$('#stage').addEventListener('pointerup',end);$('#stage').addEventListener('pointercancel',end)}
+addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;if(e.key==='0'){e.preventDefault();setZoom('fit')}});
 
 /* ---------- panel, toasts ---------- */
 function openPanel(title,html){closePanel();const s=document.createElement('div');s.id='scrim';s.onclick=closePanel;const p=document.createElement('div');p.id='panel';p.setAttribute('role','dialog');
@@ -1065,7 +1091,7 @@ const EN={'Innehåll':'Content','Utseende':'Design','Du skriver på':'You are wr
 'PDF fungerar på den vanliga sidan':'PDF works on the normal site','Allt raderat':'Everything deleted','Exemplet är tillbaka':'The example is back','Importerat':'Imported','Kunde inte importera':'Could not import','Det här är ingen CV-fil':'This is not a CV file','Ny version finns':'New version available','Ladda om':'Reload','Du har senaste versionen':'You have the latest version',
 'Kunde inte söka efter uppdateringar':'Could not check for updates','Kontrollera anslutningen':'Check your connection','Kunde inte ladda inloggningen':'Could not load sign-in','Utloggad':'Signed out','Dina dokument finns kvar i den här webbläsaren':'Your documents stay in this browser','Hämtat från ditt konto':'Loaded from your account','Sparat på ditt konto':'Saved to your account',
 'Synkningen misslyckades':'Sync failed','Inloggad':'Signed in','Dina CV:n sparas nu på ditt konto':'Your CVs are now saved to your account','Inloggningen misslyckades':'Sign-in failed','Lägg till ett foto under Innehåll':'Add a photo under Content','Lägg till en namnteckning under Innehåll':'Add a signature under Content',
-'i sidospalten':'in the side column','Din enda CV-version kan inte tas bort':'Your only CV version cannot be deleted','Ansökan':'Apply','Så läser systemen CV:t':'How screening systems read the CV','Rekryteringssystem läser texten i PDF:en, inte bilden. Här ser du ungefär vad de får ut av':'Recruiting systems read the text in the PDF, not the picture. This is roughly what they get out of','Två spalter':'Two columns','Vissa system läser raderna rakt över sidan och blandar spalterna. Använd en portalversion när du söker via ett formulär.':'Some systems read lines straight across the page and mix the columns. Use a portal version when you apply through a form.','En spalt':'One column','Läses i rätt ordning av alla system.':'Read in the right order by all systems.','E-post och telefon går att läsa ut.':'Email and phone can be read.','Lägg till både e-post och telefon.':'Add both email and phone.','E-post eller telefon är dold i den här versionen.':'Email or phone is hidden in this version.','Alla rubriker är vanliga ord som system känner igen.':'All headings are common words that systems recognise.','Längd':'Length','Alla jobb har datum.':'All jobs have dates.','Vit text':'White text','Vit text på vit bakgrund syns inte för en läsare men läses av systemet. Det kan se ut som dolda nyckelord.':'White text on a white background is invisible to a reader but read by the system. It can look like hidden keywords.','Visa texten systemet läser':'Show the text the system reads','Nyckelord från annonsen':'Keywords from the job ad','Klistra in annonsen. Du ser vilka ord den använder som saknas i den här versionen. System matchar ofta exakta ord, så använd annonsens egna ord där de stämmer med vad du faktiskt kan.':'Paste the ad. You see which of its words are missing in this version. Systems often match exact words, so use the ad’s own words where they match what you can actually do.','Klistra in jobbannonsen här…':'Paste the job ad here…','ord finns i CV:t':'words are in the CV','Saknas':'Missing','tryck för att lägga till som kompetens':'tap to add as a skill','Finns redan':'Already there','Lägg bara till sådant du faktiskt kan. Orden är plockade automatiskt och alla är inte viktiga.':'Only add what you can actually do. The words are picked automatically and not all of them matter.','Portalversion':'Portal version','En kopia av den här versionen med en spalt, utan foto, namnteckning och egna rubriker. Säkrast när du söker via ett formulär. Originalet ändras inte.':'A copy of this version with one column and no photo, signature or custom headings. Safest when you apply through a form. The original is not changed.','Skapa portalversion':'Create portal version','Portalversion skapad':'Portal version created','Tillagd som kompetens':'Added as a skill','Anpassa till 1 sida':'Fit to 1 page','Anpassat till 1 sida':'Fitted to 1 page','Fortfarande mer än en sida':'Still more than one page','Det får inte plats på en sida':'It does not fit on one page','Dölj eller korta något under Innehåll':'Hide or shorten something under Content','Tomt = namnet blir länken':'Empty = the name becomes the link','Ordning':'Order','i huvudspalten':'in the main column','Använd samma text på båda språken':'Use the same text in both languages','Inget att ångra':'Nothing to undo','Inget att göra om':'Nothing to redo','Ångrat':'Undone','Gjort om':'Redone','Gör om':'Redo','Dokument':'Document','Spara som PDF':'Save as PDF','Nytt dokument':'New document'};
+'i sidospalten':'in the side column','Zooma ut':'Zoom out','Zooma in':'Zoom in','Anpassa till bredden':'Fit to width','Visa hela sidan':'Show the whole page','Din enda CV-version kan inte tas bort':'Your only CV version cannot be deleted','Ansökan':'Apply','Så läser systemen CV:t':'How screening systems read the CV','Rekryteringssystem läser texten i PDF:en, inte bilden. Här ser du ungefär vad de får ut av':'Recruiting systems read the text in the PDF, not the picture. This is roughly what they get out of','Två spalter':'Two columns','Vissa system läser raderna rakt över sidan och blandar spalterna. Använd en portalversion när du söker via ett formulär.':'Some systems read lines straight across the page and mix the columns. Use a portal version when you apply through a form.','En spalt':'One column','Läses i rätt ordning av alla system.':'Read in the right order by all systems.','E-post och telefon går att läsa ut.':'Email and phone can be read.','Lägg till både e-post och telefon.':'Add both email and phone.','E-post eller telefon är dold i den här versionen.':'Email or phone is hidden in this version.','Alla rubriker är vanliga ord som system känner igen.':'All headings are common words that systems recognise.','Längd':'Length','Alla jobb har datum.':'All jobs have dates.','Vit text':'White text','Vit text på vit bakgrund syns inte för en läsare men läses av systemet. Det kan se ut som dolda nyckelord.':'White text on a white background is invisible to a reader but read by the system. It can look like hidden keywords.','Visa texten systemet läser':'Show the text the system reads','Nyckelord från annonsen':'Keywords from the job ad','Klistra in annonsen. Du ser vilka ord den använder som saknas i den här versionen. System matchar ofta exakta ord, så använd annonsens egna ord där de stämmer med vad du faktiskt kan.':'Paste the ad. You see which of its words are missing in this version. Systems often match exact words, so use the ad’s own words where they match what you can actually do.','Klistra in jobbannonsen här…':'Paste the job ad here…','ord finns i CV:t':'words are in the CV','Saknas':'Missing','tryck för att lägga till som kompetens':'tap to add as a skill','Finns redan':'Already there','Lägg bara till sådant du faktiskt kan. Orden är plockade automatiskt och alla är inte viktiga.':'Only add what you can actually do. The words are picked automatically and not all of them matter.','Portalversion':'Portal version','En kopia av den här versionen med en spalt, utan foto, namnteckning och egna rubriker. Säkrast när du söker via ett formulär. Originalet ändras inte.':'A copy of this version with one column and no photo, signature or custom headings. Safest when you apply through a form. The original is not changed.','Skapa portalversion':'Create portal version','Portalversion skapad':'Portal version created','Tillagd som kompetens':'Added as a skill','Anpassa till 1 sida':'Fit to 1 page','Anpassat till 1 sida':'Fitted to 1 page','Fortfarande mer än en sida':'Still more than one page','Det får inte plats på en sida':'It does not fit on one page','Dölj eller korta något under Innehåll':'Hide or shorten something under Content','Tomt = namnet blir länken':'Empty = the name becomes the link','Ordning':'Order','i huvudspalten':'in the main column','Använd samma text på båda språken':'Use the same text in both languages','Inget att ångra':'Nothing to undo','Inget att göra om':'Nothing to redo','Ångrat':'Undone','Gjort om':'Redone','Gör om':'Redo','Dokument':'Document','Spara som PDF':'Save as PDF','Nytt dokument':'New document'};
 const EN_RX=[[/^Återställ all anpassning \((\d+)\)$/,(m)=>`Reset all customisation (${m[1]})`],[/^Återställ (.+)$/,m=>'Reset '+(EN[m[1][0].toUpperCase()+m[1].slice(1)]||m[1]).toLowerCase()],
  [/^Rubrik för (.+)$/,m=>'Heading for '+(EN[m[1]]||m[1])],[/^Version (.+)$/,m=>'Version '+m[1]],[/^Appfärg (.+)$/,m=>'App colour '+m[1]],[/^Senast synkat (.+)$/,m=>'Last synced '+(m[1]==='aldrig'?'never':m[1])],
  [/^(.+) återställt$/,m=>(EN[m[1]]||m[1])+' reset'],[/^(.+) syns inte i det här CV:t$/,m=>(EN[m[1]]||m[1])+' is not in this CV'],[/^sida (\d+) ↓$/,m=>`page ${m[1]} ↓`],[/^(\d+) av (\d+)$/,m=>`${m[1]} of ${m[2]}`],[/^Mindre vanliga rubriker: (.+)\. Standardord som "Erfarenhet" eller "Utbildning" känns igen säkrast\.$/,m=>`Less common headings: ${m[1]}. Standard words like "Experience" or "Education" are recognised most reliably.`],[/^(\d+) (?:sida|sidor)\.$/,m=>`${m[1]} page${m[1]==='1'?'':'s'}.`],[/^(\d+) sidor\. 1–2 sidor är vanligast\.$/,m=>`${m[1]} pages. 1–2 pages is most common.`],[/^(.+) pt är litet\. Minst 9 pt läses säkrare\.$/,m=>`${m[1]} pt is small. At least 9 pt is read more reliably.`],[/^(\d+) jobb saknar startdatum\.$/,m=>`${m[1]} jobs have no start date.`],[/^CV:t blir (\d+) sidor$/,m=>`The CV is ${m[1]} pages`],[/^Textstorlek (.+) pt, luft (\d+) %$/,m=>`Text size ${m[1]} pt, spacing ${m[2]} %`],[/^Öppna (.+) och tryck PDF där$/,m=>`Open ${m[1]} and press PDF there`]];
