@@ -3,7 +3,7 @@
 A CV and cover letter editor that runs in the browser. Fill in your details once, then arrange them as many CV versions as you like.
 
 - **Fields first, layout after:** personal details, profile, experience, education, skills, languages, certifications, projects, interests, references.
-- **Swedish and English:** text fields hold one text per language; each CV version chooses its language for headings and dates.
+- **Swedish and English:** text fields hold one text per language. The language switch on the Content tab picks which text you edit and also sets the CV version's language, so the preview follows it.
 - **CV versions:** one set of details, many versions (for example controller in Swedish, FP&A in English), each with its own template, colour, font, size, spacing, section order and placement, and its own choice of which jobs and skills to show.
 - **Templates:** Modern (coloured sidebar), Classic and Minimal.
 - **Cover letters** that share your contact details and the look of a CV version.
