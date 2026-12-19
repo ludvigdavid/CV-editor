@@ -284,7 +284,11 @@ main.ws{position:relative;display:grid;grid-template-columns:minmax(380px,500px)
 .cv.letter .lband .cl{display:flex;flex-wrap:wrap;gap:.2em 1.2em;margin-top:.8em;font-size:.92em;color:rgba(255,255,255,.92)}
 /* #sheet outweighs the CV's own link and contact colours, which are made for a white page */
 #sheet .cv.letter .lband a,#sheet .cv.letter .lband .cl,#sheet .cv.letter .lband .cl *{color:rgba(255,255,255,.92)!important;text-decoration:none!important}
-#sheet .cv.letter .lband .cl{justify-content:flex-start!important;text-align:left!important}
+#sheet .cv.letter .lband .lci{display:grid;grid-template-columns:auto auto;justify-content:start;gap:1.6mm 9mm;margin-top:4mm;font-size:.92em}
+#sheet .cv.letter .lband .lci span{display:flex;align-items:center;gap:2.4mm;white-space:nowrap;min-width:0}
+#sheet .cv.letter .lband .lci span.ad{grid-column:1/-1}
+#sheet .cv.letter .lband .lci svg{width:3.2mm;height:3.2mm;flex:none;fill:currentColor;opacity:.85}
+#sheet .cv.letter .lband .lci,#sheet .cv.letter .lband .lci *{color:#fff!important;font-weight:400!important;font-style:normal!important;text-decoration:none!important;opacity:1}
 .cv.letter .lband .pic{width:30mm;height:30mm}
 .cv.letter.lt-modern .lbody{padding:0 20mm}
 .cv.letter.studio .head .pic{width:38mm;height:39mm}
@@ -430,7 +434,7 @@ main.ws{position:relative;display:grid;grid-template-columns:minmax(380px,500px)
 <input type="file" id="importIn" accept=".json,application/json" hidden>
 
 <script>
-const APP_VERSION='1.9.2',APP_DATE='2026-12-19 20:35:00';
+const APP_VERSION='1.9.3',APP_DATE='2026-12-19 20:45:00';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -601,6 +605,12 @@ function lGreeting(L){if(L.greeting)return L.greeting;const f=lFirst(L),en=L.lan
 function lParas(t){return String(t||'').replace(/\r/g,'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean)}
 function lWords(t){return(String(t||'').match(/[\p{L}\p{N}][\p{L}\p{N}'’\-]*/gu)||[]).length}
 function lDate(L){if(!L.date)return'';const[y,m,dd]=L.date.split('-');return L.lang==='en'?`${+dd} ${W.en.months[+m-1]} ${y}`:`${+dd} ${W.sv.months[+m-1]} ${y}`}
+/* contact block in the Modern letter's coloured band: its own markup, so the CV's link and contact styles (made for a white page) do not apply; every row looks the same */
+function bandContact(v){const c=v.layout.find(x=>x.key==='contact');if(c&&!c.show)return'';
+ const IC={email:CI.mail,phone:CI.tel,address:CI.pin,linkedin:CI.in,website:CI.web,birth:CI.cal,license:CI.cal},short=x=>x.replace(/^https?:\/\/(www\.)?/,'');
+ const it=contactItems(v,v.lang).map(c=>{const t=esc(c.k==='linkedin'||c.k==='website'?short(c.x):c.k==='birth'?W[v.lang].born+' '+c.x:c.k==='license'?W[v.lang].license+' '+c.x:c.x);
+  return`<span class="${c.k==='address'?'ad':''}" data-src="profile.${c.k}">${IC[c.k]}${c.href?`<a href="${esc(c.href)}" target="_blank" rel="noopener">${t}</a>`:`<em>${t}</em>`}</span>`});
+ return it.length?`<div class="lci">${it.join('')}</div>`:''}
 function renderLetter(L){
  const v=letV(L),l=L.lang==='en'?'en':'sv',P=D.profile,T=v.template||'modern',vv={...v,lang:l};
  const first=esc(P.first||''),last=esc(P.last||''),full=[first,last].filter(Boolean).join(' '),title=esc(tx(P.title,l));
@@ -608,7 +618,7 @@ function renderLetter(L){
  const sub=title?`<div class="sub" data-el="title" data-src="profile.title">${title}</div>`:'';
  let head;
  if(T==='studio')head=`<div class="head"><div class="hx"><h1 data-el="name" data-src="profile.first">${first}${last?'<br>'+last:''}</h1>${sub}${studioContact(vv)}</div>${ph}</div>`;
- else if(T==='modern')head=`<div class="lband"><div class="hx"><h1 data-el="name" data-src="profile.first">${full}</h1>${sub}${contactLine(vv)}</div>${ph}</div>`;
+ else if(T==='modern')head=`<div class="lband"><div class="hx"><h1 data-el="name" data-src="profile.first">${full}</h1>${sub}${bandContact(vv)}</div>${ph}</div>`;
  else{const ps=photoSide(v),side=ph&&ps!=='center';head=`<div class="head${side?' hp':''}">${side&&ps==='left'?ph:''}<div class="hx">${ph&&!side?ph:''}<h1 data-el="name" data-src="profile.first">${full}</h1>${sub}${contactLine(vv)}</div>${side&&ps==='right'?ph:''}</div>`}
  const to=[L.recipient,L.company,L.address].filter(Boolean).map(x=>`<div>${esc(x)}</div>`).join(''),d=lDate(L),place=[P.city,d].filter(Boolean).join(', ');
  const paras=lParas(L.body),subj=lSubject(L);
