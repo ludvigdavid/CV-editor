@@ -397,7 +397,7 @@ main.ws{position:relative;display:grid;grid-template-columns:minmax(380px,500px)
 <input type="file" id="importIn" accept=".json,application/json" hidden>
 
 <script>
-const APP_VERSION='1.7.0',APP_DATE='2026-12-19 11:17:01';
+const APP_VERSION='1.7.1',APP_DATE='2026-12-19 11:17:48';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -766,13 +766,14 @@ $('#sheet').addEventListener('pointerdown',e=>{const g=e.target.closest('[data-g
  sh.classList.add('dragging');sec.style.opacity='.35';let drop=null;
  const k=()=>sh.getBoundingClientRect().width/sh.offsetWidth; // the paper is scaled to fit
  const place=(r,before)=>{const s=sh.getBoundingClientRect(),z=k();line.style.left=(r.left-s.left)/z+'px';line.style.width=r.width/z+'px';line.style.top=((before?r.top:r.bottom)-s.top)/z-1.5+'px';box.remove();sh.append(line)};
- const mv=ev=>{chip.style.left=ev.clientX+'px';chip.style.top=ev.clientY+'px';const hit=document.elementFromPoint(ev.clientX,ev.clientY);
+ let auto=0;const edge=ev=>{const st=$('#stage'),r=st.getBoundingClientRect(),d=ev.clientY>r.bottom-70?14:ev.clientY<r.top+70?-14:0;clearInterval(auto);if(d)auto=setInterval(()=>{st.scrollTop+=d;window.scrollBy(0,innerWidth<=900?d:0)},16)};
+ const mv=ev=>{edge(ev);chip.style.left=ev.clientX+'px';chip.style.top=ev.clientY+'px';const hit=document.elementFromPoint(ev.clientX,ev.clientY);
   const t=hit?.closest?.('[data-sec]');
   if(t&&t!==sec&&sh.contains(t)&&!(v.template==='studio'&&t.dataset.sec==='profile')){const r=t.getBoundingClientRect(),before=ev.clientY<r.top+r.height/2;place(r,before);drop={key:t.dataset.sec,before,col:t.closest('[data-col]')?.dataset.col}}
   else{const c=hit?.closest?.('[data-col]');if(two&&c&&sh.contains(c)&&!c.querySelector(`[data-sec]:not([data-sec="${key}"])`)){const s=sh.getBoundingClientRect(),r=c.getBoundingClientRect(),z=k();line.remove();
     Object.assign(box.style,{left:(r.left-s.left)/z+4+'px',top:(r.top-s.top)/z+4+'px',width:r.width/z-8+'px',height:Math.min(r.height/z-8,300)+'px'});sh.append(box);drop={col:c.dataset.col,empty:1}}
    else if(!t){line.remove();box.remove();drop=null}}};
- const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);chip.remove();line.remove();box.remove();sh.classList.remove('dragging');sec.style.opacity='';
+ const up=()=>{clearInterval(auto);removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);chip.remove();line.remove();box.remove();sh.classList.remove('dragging');sec.style.opacity='';
   if(!drop)return;const old=JSON.parse(JSON.stringify(v.layout)),a=v.layout,i=a.findIndex(x=>x.key===key),it=a.splice(i,1)[0];
   if(drop.empty){it.col=drop.col;let j=-1;a.forEach((x,n)=>{if(x.col===drop.col)j=n});a.splice(j+1,0,it)}
   else{let j=a.findIndex(x=>x.key===drop.key);if(!drop.before)j++;if(two&&drop.col)it.col=drop.col;a.splice(j,0,it)}
