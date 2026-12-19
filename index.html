@@ -405,7 +405,7 @@ main.ws{position:relative;display:grid;grid-template-columns:minmax(380px,500px)
 <input type="file" id="importIn" accept=".json,application/json" hidden>
 
 <script>
-const APP_VERSION='1.7.4',APP_DATE='2026-12-19 15:35:00';
+const APP_VERSION='1.7.5',APP_DATE='2026-12-19 15:50:00';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -576,7 +576,11 @@ function renderLetter(L){
   <div class="sig">${esc(L.closing||W[l].closing)}${v.signature&&P.signature?`<img src="${P.signature}" alt="" style="display:block;width:38mm;margin:3mm 0 -2mm">`:''}<b>${name}</b></div></div>`;
 }
 function renderPaper(){const d=cur();if(!d)return;const sv=D.active.kind==='letter'?(D.variants.find(x=>x.id===d.variantId)||D.variants[0]):d;$('#sheet').innerHTML=(sv?customCSS(sv):'')+(D.active.kind==='letter'?renderLetter(d):renderCV(d));if(POP)selKind(POP.k);fitPaper();
- document.title=(D.active.kind==='letter'?(d.lang==='en'?'Cover letter':'Personligt brev'):'CV')+' – '+[D.profile.first,D.profile.last].filter(Boolean).join(' ')}
+ document.title=pdfName(d);const pn=$('#pdfName');if(pn)pn.textContent=document.title+'.pdf'}
+/* the print dialog offers the page title as the PDF's file name: "CV - Ludvig Corneliusson, Volvo Cars, SWE" */
+function pdfName(d){const isL=D.active.kind==='letter',l=d.lang==='en'?'en':'sv',who=[D.profile.first,D.profile.last].filter(Boolean).join(' ');
+ const co=String(d.company||'').replace(/[\\/:*?"<>|\n]+/g,' ').replace(/\s+/g,' ').trim();
+ return(isL?(l==='en'?'Cover letter':'Personligt brev'):'CV')+' - '+[who,co,l==='en'?'ENG':'SWE'].filter(Boolean).join(', ')}
 /* scale the A4 sheet to the space available and mark where pages break */
 /* one-line items (e-mail, links) that are too wide get a smaller font instead of breaking mid-word */
 function fitText(){for(const e of $$('#sheet .fit')){e.style.fontSize='';const box=e.parentElement.clientWidth;let k=1;while(e.scrollWidth>box&&k>.62){k-=.04;e.style.fontSize=k+'em'}}}
@@ -844,7 +848,7 @@ function editorDesign(){const v=cur();const two=v.template==='modern'||v.templat
  return card('cust','Anpassa',`<div class="custhint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l7 17 2.5-7.5L21 11z"/></svg><span>Här under Utseende: klicka på valfri del av CV:t, till exempel en rubrik eller ett datum, så ändrar du alla av samma sort. Under Innehåll hoppar ett klick till texten i stället. Dra i <b>⋮⋮</b> vid en rubrik för att flytta avsnittet.</span></div>
   <div class="kchips">${kinds.map(k=>`<button data-kind="${k}" class="${Object.keys(v.st||{}).some(x=>baseK(x)===k)?'has':''}">${KIND[k].n}</button>`).join('')}</div>
   ${n?`<button id="resetCust">Återställ all anpassning (${n})</button>`:''}`)
- +card('variant','Det här CV:t',`${fld('Namn på versionen',`variants.#${v.id}.name`,{ph:'t.ex. Controller · svenska'})}
+ +card('variant','Det här CV:t',`${fld('Namn på versionen',`variants.#${v.id}.name`,{ph:'t.ex. Controller · svenska'})}${fld('Företag du söker till',`variants.#${v.id}.company`,{ph:'t.ex. Volvo Cars'})}<p class="hint">PDF-filen får namnet <b id="pdfName" translate="no">${esc(pdfName(v))}.pdf</b></p>
   <div class="row"><button id="dupV">Kopiera till ny version</button><button id="delV">Ta bort version</button></div>`)
  +card('tpl','Mall',`<div class="tpls">${[['modern','Modern'],['studio','Studio'],['classic','Klassisk'],['minimal','Minimal']].map(([k,n])=>`<button class="tpl${v.template===k?' on':''}" data-tpl="${k}" data-t="${k}"><i></i>${n}</button>`).join('')}</div>`)
  +card('style','Färg och typsnitt',`<label class="f"><span>Färg</span><div class="sw">${SWATCH.map(c=>`<button data-acc="${c}" class="${v.accent===c?'on':''}" style="background:${c}" aria-label="${c}"></button>`).join('')}<input type="color" id="accPick" value="${v.accent}" title="Egen färg"><input class="hex" id="accHex" value="${esc(v.accent)}" maxlength="7" spellcheck="false" autocomplete="off" placeholder="#2F5D50" title="Färgkod (hex)" aria-label="Färgkod (hex)"></div></label>
@@ -1091,7 +1095,7 @@ const EN={'Innehåll':'Content','Utseende':'Design','Du skriver på':'You are wr
 'Profil, beskrivningar och övrig text':'Profile, descriptions and other text','Alla namn på kompetenser och språk':'All skill and language names','Raden under en kompetens, språknivåer':'The line under a skill, language levels','Alla länkar':'All links','Ditt foto':'Your photo','Den färgade eller grå spalten':'The coloured or grey column','Din namnteckning':'Your signature',
 'Det här CV:t':'This CV','Namn på versionen':'Version name','t.ex. Controller · svenska':'e.g. Controller · English','Språk på rubriker och datum':'Language of headings and dates','Kopiera till ny version':'Copy to new version','Ta bort version':'Delete version',
 'Mall':'Template','Klassisk':'Classic','Färg och typsnitt':'Colour and fonts','Färg':'Colour','Egen färg':'Custom colour','Typsnitt':'Font','Textstorlek':'Text size','Sidospaltens bredd':'Side column width','Luft mellan delar':'Space between parts',
-'Beskrivningar':'Descriptions','Punktlista':'Bullet list','Stycken':'Paragraphs','Visa foto':'Show photo','Fotoform':'Photo shape','Färgkod (hex)':'Colour code (hex)','Rund':'Round','Rundade hörn':'Rounded corners','Mjuk oval':'Soft oval','Visa födelsedatum':'Show date of birth','Visa namnteckning':'Show signature','(lägg till den under Personuppgifter)':'(add it under Personal details)',
+'Beskrivningar':'Descriptions','Punktlista':'Bullet list','Stycken':'Paragraphs','Visa foto':'Show photo','Fotoform':'Photo shape','Företag du söker till':'Company you are applying to','PDF-filen får namnet':'The PDF file will be named','t.ex. Volvo Cars':'e.g. Volvo Cars','Färgkod (hex)':'Colour code (hex)','Rund':'Round','Rundade hörn':'Rounded corners','Mjuk oval':'Soft oval','Visa födelsedatum':'Show date of birth','Visa namnteckning':'Show signature','(lägg till den under Personuppgifter)':'(add it under Personal details)',
 'Delar och ordning':'Sections and order','Skriv en egen rubrik i fältet, flytta delarna upp och ned, dölj dem, och välj om de ska ligga i huvudspalten eller sidospalten.':'Type your own heading in the field, move sections up and down, hide them, and choose the main or side column.',
 'Skriv en egen rubrik i fältet, flytta delarna upp och ned, dölj dem, och välj om de ska ta hela bredden eller ligga två och två.':'Type your own heading in the field, move sections up and down, hide them, and choose full width or two side by side.',
 'Sida':'Side','Huvud':'Main','Hel':'Full','Halv':'Half','Placering':'Placement','Höger':'Right','Mitten':'Centre','Placering av foto':'Photo position','Upp':'Up','Ned':'Down','Kontakt':'Contact',
