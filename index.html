@@ -330,6 +330,9 @@ main.ws{position:relative;display:grid;grid-template-columns:minmax(380px,500px)
 #pop .cs button.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--acc)}
 #pop .cs button.def{background:conic-gradient(#ccc 25%,#fff 0 50%,#ccc 0 75%,#fff 0) 0 0/8px 8px;position:relative}
 #pop .cs input{width:30px;height:30px;padding:0;border:1px solid var(--line);border-radius:50%;overflow:hidden;background:none}
+.sw input.hex,.cs input.hex{width:86px;height:32px;min-height:0;padding:0 9px;border-radius:8px;border:1px solid var(--line);font:13px/1 ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:uppercase;color:inherit;background:none}
+.cs input.hex,#pop .cs input.hex{height:28px;width:84px;flex:none;border-radius:8px;padding:0 8px}
+.sw input.hex.bad,.cs input.hex.bad{border-color:#d6334a}
 #pop select{width:100%}
 #pop .ord{display:grid;gap:4px}
 #pop .or{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:9px;padding:3px 3px 3px 10px;background:var(--card)}
@@ -402,7 +405,7 @@ main.ws{position:relative;display:grid;grid-template-columns:minmax(380px,500px)
 <input type="file" id="importIn" accept=".json,application/json" hidden>
 
 <script>
-const APP_VERSION='1.7.3',APP_DATE='2026-12-19 15:20:00';
+const APP_VERSION='1.7.4',APP_DATE='2026-12-19 15:35:00';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -709,7 +712,7 @@ function ctlHTML(v,k,c){const C=CT[c],val=curVal(v,k,c),id=`${k}.${c}`,set=(v.st
  if(C.t==='order'){const hide=(v.chide||[]).concat(v.showBirth?[]:['birth']),P=D.profile,o=corderAll(v),has={email:P.email,phone:P.phone,address:P.address||P.city,linkedin:P.linkedin,website:P.website,birth:P.birth,license:tx(P.license,v.lang)};
   return`<div class="pr"><span>${C.l}</span><div class="ord">${o.filter(k=>has[k]).map((k,i,a)=>`<div class="or${hide.includes(k)?' off':''}"><b>${CLABEL[k]}</b><button class="ic" data-cmv="${k}:-1" ${i?'':'disabled'} aria-label="Upp">${ICON.up}</button><button class="ic" data-cmv="${k}:1" ${i<a.length-1?'':'disabled'} aria-label="Ned">${ICON.down}</button><button class="ic" data-chide="${k}" aria-label="${hide.includes(k)?'Visa':'Dölj'}">${hide.includes(k)?ICON.eyeoff:ICON.eye}</button></div>`).join('')}</div></div>`}
  if(C.t==='font')return`<label class="pr"><span>${C.l}</span><select data-c="${id}">${C.nodef?'':`<option value="">Mallens standard</option>`}${FONTS.map(f=>`<option${val===f?' selected':''} style="font-family:'${f}'">${f}</option>`).join('')}</select></label>`;
- if(C.t==='color'){const hex=/^#[0-9a-f]{6}$/i.test(val)?val:(v.accent||'#d6334a');return`<div class="pr"><span>${C.l}</span><div class="cs">${C.nodef?'':`<button class="def${!val?' on':''}" data-c="${id}" data-val="" title="Standard" aria-label="Standard"></button>`}${C.o.map(x=>`<button data-c="${id}" data-val="${x}" class="${val===x?'on':''}" style="background:${x==='var(--c)'?v.accent:x==='transparent'?'repeating-linear-gradient(45deg,#ddd 0 3px,#fff 0 6px)':x}" title="${x==='var(--c)'?'CV:ts färg':x}" aria-label="${x}"></button>`).join('')}<input type="color" data-c="${id}" value="${hex}" title="Egen färg"></div></div>`}
+ if(C.t==='color'){const hex=/^#[0-9a-f]{6}$/i.test(val)?val:(v.accent||'#d6334a');return`<div class="pr"><span>${C.l}</span><div class="cs">${C.nodef?'':`<button class="def${!val?' on':''}" data-c="${id}" data-val="" title="Standard" aria-label="Standard"></button>`}${C.o.map(x=>`<button data-c="${id}" data-val="${x}" class="${val===x?'on':''}" style="background:${x==='var(--c)'?v.accent:x==='transparent'?'repeating-linear-gradient(45deg,#ddd 0 3px,#fff 0 6px)':x}" title="${x==='var(--c)'?'CV:ts färg':x}" aria-label="${x}"></button>`).join('')}<input type="color" data-c="${id}" value="${hex}" title="Egen färg"><input class="hex" data-hex="${id}" value="${/^#[0-9a-f]{6}$/i.test(val)?val:''}" maxlength="7" spellcheck="false" autocomplete="off" placeholder="${hex}" title="Färgkod (hex)" aria-label="Färgkod (hex)"></div></div>`}
  return''}
 let POP=null;
 function selKind(k){$$('#sheet .sel').forEach(e=>e.classList.remove('sel'));if(k)els(k).forEach(e=>e.classList.add('sel'))}
@@ -731,7 +734,9 @@ function setCust(k,c,val,live){const v=cur(),C=CT[c];
 function refreshPop(){if(!POP)return;const p=$('#pop'),b=p.querySelector('.pb2'),top=b.scrollTop,v=cur(),k=POP.k;b.innerHTML=KIND[baseK(k)].c.filter(c=>!(zoneK(k)&&CT[c].v)&&!(c==='ppos'&&!pposOpts(v).length)).map(c=>ctlHTML(v,k,c)).join('');b.scrollTop=top;
  const has=v.st&&v.st[k]&&Object.keys(v.st[k]).length;p.querySelector('#popReset').disabled=!has}
 function popEvents(p){
- p.addEventListener('input',e=>{const t=e.target,c=t.dataset.c;if(!c)return;const[k,n]=c.split('.');setCust(k,n,t.value,t.type==='range');
+ p.addEventListener('input',e=>{const t=e.target,c=t.dataset.c;
+  if(t.dataset.hex){const x=hexOf(t.value);t.classList.toggle('bad',!x&&t.value.trim().length>=4);if(!x)return;const[k,n]=t.dataset.hex.split('.');setCust(k,n,x,true);const ci=t.parentElement.querySelector('input[type=color]');if(ci)ci.value=x;t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.val===x));return}
+  if(!c)return;const[k,n]=c.split('.');setCust(k,n,t.value,t.type==='range');
   if(t.type==='range'){const C=CT[n],em=t.parentElement.querySelector('em');if(em)em.textContent=C.f?C.f(+t.value,cur()):t.value}});
  p.addEventListener('change',e=>{const t=e.target;if(t.type==='range'||t.type==='color')refreshPop()});
  p.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
@@ -842,7 +847,7 @@ function editorDesign(){const v=cur();const two=v.template==='modern'||v.templat
  +card('variant','Det här CV:t',`${fld('Namn på versionen',`variants.#${v.id}.name`,{ph:'t.ex. Controller · svenska'})}
   <div class="row"><button id="dupV">Kopiera till ny version</button><button id="delV">Ta bort version</button></div>`)
  +card('tpl','Mall',`<div class="tpls">${[['modern','Modern'],['studio','Studio'],['classic','Klassisk'],['minimal','Minimal']].map(([k,n])=>`<button class="tpl${v.template===k?' on':''}" data-tpl="${k}" data-t="${k}"><i></i>${n}</button>`).join('')}</div>`)
- +card('style','Färg och typsnitt',`<label class="f"><span>Färg</span><div class="sw">${SWATCH.map(c=>`<button data-acc="${c}" class="${v.accent===c?'on':''}" style="background:${c}" aria-label="${c}"></button>`).join('')}<input type="color" id="accPick" value="${v.accent}" title="Egen färg"></div></label>
+ +card('style','Färg och typsnitt',`<label class="f"><span>Färg</span><div class="sw">${SWATCH.map(c=>`<button data-acc="${c}" class="${v.accent===c?'on':''}" style="background:${c}" aria-label="${c}"></button>`).join('')}<input type="color" id="accPick" value="${v.accent}" title="Egen färg"><input class="hex" id="accHex" value="${esc(v.accent)}" maxlength="7" spellcheck="false" autocomplete="off" placeholder="#2F5D50" title="Färgkod (hex)" aria-label="Färgkod (hex)"></div></label>
   <label class="f"><span>Typsnitt</span><select data-k="variants.#${v.id}.font">${FONTS.map(f=>`<option${v.font===f?' selected':''}>${f}</option>`).join('')}</select></label>
   <label class="f"><span>Textstorlek</span><div class="rng"><input type="range" min="9" max="12" step=".25" data-k="variants.#${v.id}.size" data-num="1" value="${v.size}"><output>${v.size} pt</output></div></label>
   ${SIDEW[v.template]?`<label class="f"><span>Sidospaltens bredd</span><div class="rng"><input type="range" min="50" max="95" step="1" data-k="variants.#${v.id}.sideW" data-num="1" value="${Math.round(v.sideW||SIDEW[v.template])}"><output>${Math.round(v.sideW||SIDEW[v.template])} mm</output></div></label>`:''}
@@ -986,7 +991,11 @@ $('#side').addEventListener('click',e=>{const t=e.target.closest('button');if(!t
  if(t.id==='delL'){const L=cur(),i=D.letters.indexOf(L);D.letters.splice(i,1);D.active={kind:'cv',id:D.variants[0].id};save();renderEditor();toast('Brevet borttaget',esc(L.name),'Ångra',()=>{D.letters.splice(i,0,L);D.active={kind:'letter',id:L.id};save();renderEditor()});return}
 });
 let adT=0;$('#side').addEventListener('input',e=>{if(e.target.id!=='adIn')return;const v=cur();UI.ads=UI.ads||{};UI.ads[v.id]=e.target.value;saveUI();clearTimeout(adT);adT=setTimeout(fillKw,250)});
-$('#side').addEventListener('input',e=>{if(e.target.id==='accPick'){cur().accent=e.target.value;save();renderPaper();$$('.sw button').forEach(b=>b.classList.remove('on'))}});
+$('#side').addEventListener('input',e=>{const t=e.target;
+ if(t.id==='accPick'){cur().accent=t.value;save();renderPaper();$$('.sw button').forEach(b=>b.classList.remove('on'));const h=$('#accHex');if(h)h.value=t.value}
+ if(t.id==='accHex'){const x=hexOf(t.value);t.classList.toggle('bad',!x&&t.value.trim().length>=4);if(!x)return;cur().accent=x;save();renderPaper();$('#accPick').value=x;$$('.sw button').forEach(b=>b.classList.toggle('on',b.dataset.acc===x))}});
+/* a typed colour code: "2F5D50", "#2f5d50" or the short "#2f5" */
+function hexOf(s){s=String(s||'').trim().replace(/^#?/,'#');if(/^#[0-9a-f]{3}$/i.test(s))s='#'+[...s.slice(1)].map(c=>c+c).join('');return/^#[0-9a-f]{6}$/i.test(s)?s.toLowerCase():null}
 $('#photoIn').onchange=async()=>{const f=$('#photoIn').files[0];$('#photoIn').value='';if(!f)return;
  const img=new Image();img.src=URL.createObjectURL(f);await img.decode().catch(()=>{});const s=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=480;
  c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,480,480);D.profile.photo=c.toDataURL('image/jpeg',.86);save();renderEditor()};
@@ -1082,7 +1091,7 @@ const EN={'Innehåll':'Content','Utseende':'Design','Du skriver på':'You are wr
 'Profil, beskrivningar och övrig text':'Profile, descriptions and other text','Alla namn på kompetenser och språk':'All skill and language names','Raden under en kompetens, språknivåer':'The line under a skill, language levels','Alla länkar':'All links','Ditt foto':'Your photo','Den färgade eller grå spalten':'The coloured or grey column','Din namnteckning':'Your signature',
 'Det här CV:t':'This CV','Namn på versionen':'Version name','t.ex. Controller · svenska':'e.g. Controller · English','Språk på rubriker och datum':'Language of headings and dates','Kopiera till ny version':'Copy to new version','Ta bort version':'Delete version',
 'Mall':'Template','Klassisk':'Classic','Färg och typsnitt':'Colour and fonts','Färg':'Colour','Egen färg':'Custom colour','Typsnitt':'Font','Textstorlek':'Text size','Sidospaltens bredd':'Side column width','Luft mellan delar':'Space between parts',
-'Beskrivningar':'Descriptions','Punktlista':'Bullet list','Stycken':'Paragraphs','Visa foto':'Show photo','Fotoform':'Photo shape','Rund':'Round','Rundade hörn':'Rounded corners','Mjuk oval':'Soft oval','Visa födelsedatum':'Show date of birth','Visa namnteckning':'Show signature','(lägg till den under Personuppgifter)':'(add it under Personal details)',
+'Beskrivningar':'Descriptions','Punktlista':'Bullet list','Stycken':'Paragraphs','Visa foto':'Show photo','Fotoform':'Photo shape','Färgkod (hex)':'Colour code (hex)','Rund':'Round','Rundade hörn':'Rounded corners','Mjuk oval':'Soft oval','Visa födelsedatum':'Show date of birth','Visa namnteckning':'Show signature','(lägg till den under Personuppgifter)':'(add it under Personal details)',
 'Delar och ordning':'Sections and order','Skriv en egen rubrik i fältet, flytta delarna upp och ned, dölj dem, och välj om de ska ligga i huvudspalten eller sidospalten.':'Type your own heading in the field, move sections up and down, hide them, and choose the main or side column.',
 'Skriv en egen rubrik i fältet, flytta delarna upp och ned, dölj dem, och välj om de ska ta hela bredden eller ligga två och två.':'Type your own heading in the field, move sections up and down, hide them, and choose full width or two side by side.',
 'Sida':'Side','Huvud':'Main','Hel':'Full','Halv':'Half','Placering':'Placement','Höger':'Right','Mitten':'Centre','Placering av foto':'Photo position','Upp':'Up','Ned':'Down','Kontakt':'Contact',
