@@ -452,7 +452,7 @@ main.ws{position:relative;display:grid;grid-template-columns:minmax(380px,500px)
 <input type="file" id="importIn" accept=".json,application/json" hidden>
 
 <script>
-const APP_VERSION='2.0.2',APP_DATE='2026-12-19 22:20:00';
+const APP_VERSION='2.1.0',APP_DATE='2026-12-20 14:45:00';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -542,8 +542,8 @@ function sectionHTML(key,v,l,where){
   return h(T('contact'))+`<div class="ct" data-el="contact">${rows.map(c=>`<div data-src="profile.${c.k}"><b>${esc(c.label)}</b>${c.href?`<span class="fit">${aT(c.href,esc(c.x))}</span>`:esc(c.x)}</div>`).join('')}</div>`}
  if(['experience','education','projects','merits'].includes(key)){const list=on(Sx[key]);if(!list.length)return'';
   return h(T(key))+list.map(e=>{const ed=key==='education',pj=key==='projects';
-   const title=tx(ed?e.degree:pj?e.name:e.role,l),org=ed?e.school:pj?'':e.org,dt=span(e,l,v.dates),type=tx(e.type,l),desc=tx(e.desc,l);
-   const orgLine=[[org,e.place].filter(Boolean).join(', '),type].filter(Boolean).join(' • ');
+   const title=tx(ed?e.degree:pj?e.name:e.role,l),org=ed?tx(e.school,l):pj?'':e.org,dt=span(e,l,v.dates),type=tx(e.type,l),desc=tx(e.desc,l);
+   const orgLine=[[org,tx(e.place,l)].filter(Boolean).join(', '),type].filter(Boolean).join(' • ');
    const plink=pj&&(e.link||tx(e.linkText,l))?`<div class="plink">${lnk(e.link,tx(e.linkText,l))}</div>`:'';
    if(st){
     if(ed)return`<div class="it ed" data-src="${key}:${e.id}"><b data-el="etitle">${esc(title)}</b><div class="ih dk"><span data-el="meta">${esc(desc)}</span><span class="dt" data-el="date">${esc(dt)}</span></div>${orgLine?`<div class="org" data-el="meta">${esc(orgLine)}</div>`:''}</div>`;
@@ -579,7 +579,7 @@ const CDEF={studio:['email','phone','address','linkedin','website','birth','lice
 const CLABEL={email:'E-post',phone:'Telefon',address:'Adress',linkedin:'LinkedIn',website:'Webbplats',birth:'Födelsedatum',license:'Körkort'};
 function corderAll(v){const o=(v.corder&&v.corder.length?v.corder:(CDEF[v.template]||CDEF.modern)).filter(k=>CKEYS.includes(k));for(const k of CKEYS)if(!o.includes(k))o.push(k);return o}
 function contactItems(v,l,short){const P=D.profile,hide=v.chide||[];
- const val={email:P.email,phone:P.phone,address:short?[P.city,P.country].filter(Boolean).join(', '):[P.address,[P.postal,P.city].filter(Boolean).join(' '),P.country].filter(Boolean).join(', '),
+ const val={email:P.email,phone:P.phone,address:short?[tx(P.city,l),tx(P.country,l)].filter(Boolean).join(', '):[P.address,[P.postal,tx(P.city,l)].filter(Boolean).join(' '),tx(P.country,l)].filter(Boolean).join(', '),
   linkedin:P.linkedin,website:P.website,birth:v.showBirth&&P.birth?birth(P.birth,l):'',license:tx(P.license,l)};
  const lab={email:W[l].email,phone:W[l].phone,address:W[l].address,linkedin:W[l].linkedin,website:W[l].web,birth:W[l].born,license:W[l].license};
  const kind={email:'email',phone:'phone',linkedin:'url',website:'url'};
@@ -651,7 +651,7 @@ function renderLetter(L){
  else{const ps=T==='plain'?(E.photoPos==='left'?'left':'right'):photoSide(E),side=ph&&ps!=='center';head=`<div class="head${side?' hp':''}">${side&&ps==='left'?ph:''}<div class="hx">${ph&&!side?ph:''}<h1 data-el="name" data-src="profile.first">${full}</h1>${sub}${contactLine(E)}</div>${side&&ps==='right'?ph:''}</div>`}
  const coH=L.hl==='company'&&String(L.company||'').trim()&&lOn(L,'subject');
  const to=[lOn(L,'recipient')&&L.recipient,lOn(L,'company')&&!coH&&L.company,lOn(L,'raddr')&&L.address].filter(Boolean).map(x=>`<div>${esc(x)}</div>`).join('');
- const place=[lOn(L,'place')&&P.city,lOn(L,'date')&&lDate(L)].filter(Boolean).join(', '),under=L.rpos==='under';
+ const place=[lOn(L,'place')&&tx(P.city,l),lOn(L,'date')&&lDate(L)].filter(Boolean).join(', '),under=L.rpos==='under';
  const paras=lParas(L.body),subj=lOn(L,'subject')?lSubject(L,coH):'';
  const body=paras.length?paras.map(x=>`<p>${esc(x).replace(/\n/g,'<br>')}</p>`).join(''):`<p class="ph">${l==='en'?'Write your letter in the Text field on the left…':'Skriv ditt brev i fältet Brevtext till vänster…'}</p>`;
  const sg=L.sig!==false&&P.signature?`<img class="lsg" data-el="sig" data-src="sig" src="${P.signature}" alt="">`:'';
@@ -917,17 +917,17 @@ function editorContent(){
   <div class="photo"><div class="ph sig" style="${P.signature?`background-image:url('${P.signature}')`:''}">${P.signature?'':'Namnteckning'}</div><div class="row"><button id="sgAdd">${P.signature?'Byt namnteckning':'Lägg till namnteckning'}</button>${P.signature?'<button id="sgDel">Ta bort</button>':''}</div></div>
   <div class="grid2">${fld('Förnamn',b+'.first')}${fld('Efternamn',b+'.last')}</div>${fld('Titel',b+'.title',{bi:1,ph:'t.ex. Controller'})}
   <div class="grid2">${fld('Födelsedatum',b+'.birth',{type:'date'})}${fld('Körkort',b+'.license',{bi:1,ph:'B'})}</div>
-  ${fld('Adress',b+'.address')}<div class="grid3">${fld('Ort',b+'.city')}${fld('Postnummer',b+'.postal')}${fld('Land',b+'.country')}</div>
+  ${fld('Adress',b+'.address')}<div class="grid3">${fld('Ort',b+'.city',{bi:1})}${fld('Postnummer',b+'.postal')}${fld('Land',b+'.country',{bi:1})}</div>
   <div class="grid2">${fld('Telefon',b+'.phone',{type:'tel'})}${fld('E-post',b+'.email',{type:'email'})}</div><div class="grid2">${fld('LinkedIn',b+'.linkedin')}${fld('Webbplats',b+'.website')}</div>`;
  const v=D.active.kind==='cv'?cur():null;
  const summary=fld('Om dig',v&&v.summary?`variants.#${v.id}.summary`:'summary',{bi:1,area:1,rows:5,ph:'Två–tre meningar om vem du är och vad du söker'})+(v?`<label class="chk"><input type="checkbox" id="ownSum" ${v.summary?'checked':''}> Egen profiltext för just detta CV</label>`:'');
- const exp=listCard('experience','Arbetslivserfarenhet',(e,i,n)=>{const p=`sections.experience.#${e.id}`;return entryHead('experience',e,i,n,tx(e.role,UI.edit)||e.org)+fld('Roll',p+'.role',{bi:1})+`<div class="grid3">${fld('Arbetsgivare',p+'.org')}${fld('Ort',p+'.place')}${fld('Omfattning',p+'.type',{bi:1,ph:'t.ex. Heltid'})}</div>`+datesHTML(p,e,'Jobbar här nu')+fld('Beskrivning (en punkt per rad)',p+'.desc',{bi:1,area:1,rows:4})},'Lägg till jobb');
- const edu=listCard('education','Utbildning',(e,i,n)=>{const p=`sections.education.#${e.id}`;return entryHead('education',e,i,n,tx(e.degree,UI.edit)||e.school)+fld('Examen / program',p+'.degree',{bi:1})+`<div class="grid2">${fld('Skola',p+'.school')}${fld('Ort',p+'.place')}</div>`+datesHTML(p,e,'Pågående')+fld('Beskrivning',p+'.desc',{bi:1,area:1,rows:2})},'Lägg till utbildning');
+ const exp=listCard('experience','Arbetslivserfarenhet',(e,i,n)=>{const p=`sections.experience.#${e.id}`;return entryHead('experience',e,i,n,tx(e.role,UI.edit)||e.org)+fld('Roll',p+'.role',{bi:1})+`<div class="grid3">${fld('Arbetsgivare',p+'.org')}${fld('Ort',p+'.place',{bi:1})}${fld('Omfattning',p+'.type',{bi:1,ph:'t.ex. Heltid'})}</div>`+datesHTML(p,e,'Jobbar här nu')+fld('Beskrivning (en punkt per rad)',p+'.desc',{bi:1,area:1,rows:4})},'Lägg till jobb');
+ const edu=listCard('education','Utbildning',(e,i,n)=>{const p=`sections.education.#${e.id}`;return entryHead('education',e,i,n,tx(e.degree,UI.edit)||tx(e.school,UI.edit))+fld('Examen / program',p+'.degree',{bi:1})+`<div class="grid2">${fld('Skola',p+'.school',{bi:1})}${fld('Ort',p+'.place',{bi:1})}</div>`+datesHTML(p,e,'Pågående')+fld('Beskrivning',p+'.desc',{bi:1,area:1,rows:2})},'Lägg till utbildning');
  const sk=listCard('skills','Kompetenser',(e,i,n)=>{const p=`sections.skills.#${e.id}`;return entryHead('skills',e,i,n,tx(e.name,UI.edit))+`<div class="grid2">${fld('Kompetens',p+'.name',{bi:1})}${fld('Detaljer',p+'.detail',{bi:1,ph:'t.ex. Power Query, VBA'})}</div><div class="grid2">${fld('Länk (intyg)',p+'.link',{ph:'https://…'})}${fld('Länktext',p+'.linkText',{bi:1,ph:'Cert.'})}</div>`+`<label class="f"><span>Nivå (0 = ingen skala)</span><div class="rng"><input type="range" min="0" max="5" step="1" data-k="${p}.level" data-num="1" value="${e.level||0}"><output>${e.level||0} / 5</output></div></label>`},'Lägg till kompetens');
  const la=listCard('languages','Språk',(e,i,n)=>{const p=`sections.languages.#${e.id}`;return entryHead('languages',e,i,n,tx(e.name,UI.edit))+`<div class="grid2">${fld('Språk',p+'.name',{bi:1})}${fld('Nivå',p+'.level',{bi:1,ph:'t.ex. Flytande'})}</div>`},'Lägg till språk');
  const ce=listCard('certs','Certifieringar',(e,i,n)=>{const p=`sections.certs.#${e.id}`;return entryHead('certs',e,i,n,tx(e.name,UI.edit))+fld('Namn',p+'.name',{bi:1})+`<div class="grid2">${fld('Utfärdare',p+'.issuer')}${fld('Datum',p+'.date',{type:'month'})}</div><div class="grid2">${fld('Länk (intyg)',p+'.link',{ph:'https://…'})}${fld('Länktext',p+'.linkText',{bi:1,ph:'Tomt = namnet blir länken'})}</div>`},'Lägg till certifiering');
  const pr=listCard('projects','Projekt',(e,i,n)=>{const p=`sections.projects.#${e.id}`;return entryHead('projects',e,i,n,tx(e.name,UI.edit))+fld('Projekt',p+'.name',{bi:1})+`<div class="grid2">${fld('Länk',p+'.link',{ph:'https://…'})}</div>`+fld('Länktext (ny rad = radbrytning)',p+'.linkText',{bi:1,area:1,rows:2,ph:'t.ex. uppsatsens titel'})+datesHTML(p,e,'Pågående')+fld('Beskrivning',p+'.desc',{bi:1,area:1,rows:3})},'Lägg till projekt');
- const me=listCard('merits','Andra meriter',(e,i,n)=>{const p=`sections.merits.#${e.id}`;return entryHead('merits',e,i,n,tx(e.role,UI.edit)||e.org)+fld('Merit / roll',p+'.role',{bi:1,ph:'t.ex. Fotbollsspelare'})+`<div class="grid2">${fld('Förening / organisation',p+'.org')}${fld('Ort',p+'.place')}</div>`+datesHTML(p,e,'Pågår')+fld('Beskrivning',p+'.desc',{bi:1,area:1,rows:2})},'Lägg till merit');
+ const me=listCard('merits','Andra meriter',(e,i,n)=>{const p=`sections.merits.#${e.id}`;return entryHead('merits',e,i,n,tx(e.role,UI.edit)||e.org)+fld('Merit / roll',p+'.role',{bi:1,ph:'t.ex. Fotbollsspelare'})+`<div class="grid2">${fld('Förening / organisation',p+'.org')}${fld('Ort',p+'.place',{bi:1})}</div>`+datesHTML(p,e,'Pågår')+fld('Beskrivning',p+'.desc',{bi:1,area:1,rows:2})},'Lägg till merit');
  return `<div class="langbar"><span>Du skriver på</span><div class="seg" id="editLang"><button data-l="sv" class="${UI.edit==='sv'?'on':''}">Svenska</button><button data-l="en" class="${UI.edit==='en'?'on':''}">English</button></div><span class="muted" style="font-size:12px">Fält märkta <i class="bi">${UI.edit.toUpperCase()}</i> har en egen text per språk. Lämnar du ett fält tomt används texten från det andra språket (syns i grått).</span></div>`
   +card('personal','Personuppgifter',personal)+card('summary','Profil',summary)+exp+edu+sk+la+ce+pr+me
   +card('other','Intressen och referenser',fld('Intressen',`interests`,{bi:1,area:1,rows:2})+fld('Referenser',`references`,{bi:1,area:1,rows:2,ph:W[UI.edit].refDefault}));
@@ -1074,7 +1074,7 @@ function adTerms(ad){const raw=ad.replace(/[•·\u2022]/g,' ');const counts=new
   const bonus=/[A-ZÅÄÖ].*[A-ZÅÄÖ0-9]|^[A-ZÅÄÖ]{2,}/.test(t)?2:1;counts.set(k,(counts.get(k)||0)+bonus);if(!orig.has(k))orig.set(k,t)}
  return[...counts].filter(([k,c])=>c>1||k.length>=5||multi.some(m=>m.toLowerCase()===k)).sort((a,b)=>b[1]-a[1]).slice(0,40).map(([k])=>orig.get(k))}
 function cvAllText(v){const l=v.lang,S=D.sections,P=D.profile,on=a=>(a||[]).filter(e=>!v.hide[e.id]),tt=x=>tx(x,l)||'';
- return[tt(P.title),v.summary?tt(v.summary):tt(D.summary),...on(S.experience).flatMap(e=>[tt(e.role),e.org,tt(e.desc)]),...on(S.education).flatMap(e=>[tt(e.degree),e.school,tt(e.desc)]),
+ return[tt(P.title),v.summary?tt(v.summary):tt(D.summary),...on(S.experience).flatMap(e=>[tt(e.role),e.org,tt(e.desc)]),...on(S.education).flatMap(e=>[tt(e.degree),tt(e.school),tt(e.desc)]),
   ...on(S.skills).flatMap(e=>[tt(e.name),tt(e.detail)]),...on(S.languages).map(e=>tt(e.name)),...on(S.certs).flatMap(e=>[tt(e.name),e.issuer]),...on(S.projects).flatMap(e=>[tt(e.name),tt(e.desc),tt(e.linkText)]),...on(S.merits||[]).flatMap(e=>[tt(e.role),tt(e.desc)]),tt(D.interests)].join(' \n ').toLowerCase()}
 function hasTerm(cv,t){const k=t.toLowerCase();if(cv.includes(k))return true;if(k.length>=7){const stem=k.slice(0,Math.max(5,k.length-3));return new RegExp('\\b'+stem.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(cv)}return false}
 function editorApply(){const v=cur(),ad=(UI.ads||{})[v.id]||'';
